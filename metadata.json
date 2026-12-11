@@ -1,0 +1,6 @@
+{
+  "name": "HealPulse",
+  "description": "End-to-End Emergency & AI Healthcare Ecosystem featuring interactive role switchers for Patients, Doctors, Hospitals, and Pharmacies.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

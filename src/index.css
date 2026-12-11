@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+@layer base {
+  :root {
+    --primary: #0284C7;
+    --secondary: #0D9488;
+    --bg-light: #F8FAFC;
+    --bg-dark: #0F172A;
+    --alert: #E11D48;
+  }
+  
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bg-light);
+  }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); opacity: 0.9; }
+  50% { transform: scale(1.15); opacity: 0.4; }
+  100% { transform: scale(0.95); opacity: 0.9; }
+}
+
+@keyframes scan-line {
+  0% { top: 0%; }
+  50% { top: 90%; }
+  100% { top: 0%; }
+}
+
+@keyframes voice-wave {
+  0%, 100% { height: 8px; }
+  50% { height: 24px; }
+}
+
+@keyframes radar-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s infinite ease-in-out;
+}
+
+.animate-scan {
+  animation: scan-line 2.5s infinite ease-in-out;
+}
+
+.animate-voice {
+  animation: voice-wave 1s infinite ease-in-out;
+}
+.animate-voice:nth-child(2) { animation-delay: 0.2s; }
+.animate-voice:nth-child(3) { animation-delay: 0.4s; }
+.animate-voice:nth-child(4) { animation-delay: 0.1s; }
+.animate-voice:nth-child(5) { animation-delay: 0.3s; }
+
+.animate-radar {
+  animation: radar-spin 2s linear infinite;
+  transform-origin: center;
+}
