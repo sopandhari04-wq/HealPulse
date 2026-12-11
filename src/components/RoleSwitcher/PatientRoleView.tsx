@@ -51,6 +51,14 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
   const [activeTab, setActiveTab] = useState<'dashboard' | 'triage' | 'qrid' | 'pharmacy' | 'diagnostics' | 'family' | 'insurance'>('dashboard');
   const [viewMode, setViewMode] = useState<'web' | 'mobile'>('web');
   const [isQRModalOpen, setIsQRModalOpen] = useState<boolean>(false);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
+
+  const notifyUser = (msg: string) => {
+    setStatusNotice(msg);
+    setTimeout(() => {
+      setStatusNotice((prev) => (prev === msg ? null : prev));
+    }, 4500);
+  };
 
   // Patient Intake Onboarding Wizard State
   const [showWizard, setShowWizard] = useState<boolean>(() => {
@@ -378,13 +386,34 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
   };
 
   return (
-    <div className="bg-slate-900 rounded-2xl border border-slate-700/80 overflow-hidden shadow-2xl text-slate-100">
+    <div className="bg-slate-900 rounded-2xl border border-slate-700/80 overflow-hidden shadow-2xl text-slate-100 relative">
+
+      {statusNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="bg-emerald-950/95 border-b border-emerald-500/40 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 text-xs text-emerald-200 animate-fadeIn"
+        >
+          <span className="flex items-center gap-2 font-semibold">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            {statusNotice}
+          </span>
+          <button
+            type="button"
+            onClick={() => setStatusNotice(null)}
+            className="text-emerald-300 hover:text-white font-bold px-2 py-0.5 rounded transition-colors"
+            aria-label="Dismiss notification"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       
       {/* 1. TOP HEADER & NAVIGATION */}
       <div className="bg-slate-800/90 px-4 sm:px-6 py-4 border-b border-slate-700 flex flex-wrap items-center justify-between gap-4">
         {/* User Profile Info */}
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-[#0052CC] flex items-center justify-center text-white font-extrabold text-lg shadow-md shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[#0284C7] flex items-center justify-center text-white font-extrabold text-lg shadow-md shrink-0">
             {patientProfile.name ? patientProfile.name.split(' ').map(n => n[0]).join('').substring(0, 2) : 'RS'}
           </div>
           <div>
@@ -392,14 +421,14 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
               <h3 className="font-extrabold text-lg text-white">
                 {patientProfile.name}
               </h3>
-              <span className="bg-blue-500/20 text-[#00B8D9] border border-[#00B8D9]/40 text-xs px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3 text-[#00B8D9]" /> ABHA Synced
+              <span className="bg-blue-500/20 text-[#0D9488] border border-[#0D9488]/40 text-xs px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3 text-[#0D9488]" /> ABHA Synced
               </span>
             </div>
             <p className="text-xs text-slate-300 flex items-center gap-2 mt-0.5">
               <span>Age: <strong className="text-white">{patientProfile.age} yrs</strong></span>
               <span>•</span>
-              <span>Blood Group: <strong className="text-[#FF5630] font-bold">{patientProfile.bloodGroup}</strong></span>
+              <span>Blood Group: <strong className="text-[#E11D48] font-bold">{patientProfile.bloodGroup}</strong></span>
               <span>•</span>
               <span className="font-mono text-slate-400">ID: {patientProfile.abhaId}</span>
               {patientProfile.preferredLanguage && (
@@ -423,13 +452,13 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             }`}
             title="Sleek Step-by-Step Intake Form Flow"
           >
-            <ClipboardList className="w-4 h-4 text-[#00B8D9]" />
+            <ClipboardList className="w-4 h-4 text-[#0D9488]" />
             <span>{showWizard ? 'View Dashboard' : 'Intake Wizard'}</span>
           </button>
 
           <button
             onClick={() => setIsQRModalOpen(true)}
-            className="bg-[#0052CC] hover:bg-blue-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-md shadow-blue-500/20 flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
+            className="bg-[#0284C7] hover:bg-blue-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-md shadow-blue-500/20 flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
           >
             <QrCode className="w-4 h-4 text-cyan-200" />
             <span>Health QR Pass</span>
@@ -449,7 +478,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             <button
               onClick={() => setViewMode('mobile')}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                viewMode === 'mobile' ? 'bg-[#0052CC] text-white shadow' : 'text-slate-400 hover:text-white'
+                viewMode === 'mobile' ? 'bg-[#0284C7] text-white shadow' : 'text-slate-400 hover:text-white'
               }`}
               title="Mobile Phone View"
             >
@@ -467,7 +496,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             onClick={() => setActiveTab('dashboard')}
             className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
               activeTab === 'dashboard'
-                ? 'bg-[#0052CC] text-white shadow'
+                ? 'bg-[#0284C7] text-white shadow'
                 : 'text-slate-400 hover:text-white hover:bg-slate-900'
             }`}
           >
@@ -477,7 +506,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             onClick={() => setActiveTab('triage')}
             className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
               activeTab === 'triage'
-                ? 'bg-[#0052CC] text-white shadow'
+                ? 'bg-[#0284C7] text-white shadow'
                 : 'text-slate-400 hover:text-white hover:bg-slate-900'
             }`}
           >
@@ -487,7 +516,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             onClick={() => setActiveTab('qrid')}
             className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
               activeTab === 'qrid'
-                ? 'bg-[#0052CC] text-white shadow'
+                ? 'bg-[#0284C7] text-white shadow'
                 : 'text-slate-400 hover:text-white hover:bg-slate-900'
             }`}
           >
@@ -497,7 +526,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             onClick={() => setActiveTab('pharmacy')}
             className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
               activeTab === 'pharmacy'
-                ? 'bg-[#0052CC] text-white shadow'
+                ? 'bg-[#0284C7] text-white shadow'
                 : 'text-slate-400 hover:text-white hover:bg-slate-900'
             }`}
           >
@@ -507,7 +536,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             onClick={() => setActiveTab('diagnostics')}
             className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
               activeTab === 'diagnostics'
-                ? 'bg-[#0052CC] text-white shadow'
+                ? 'bg-[#0284C7] text-white shadow'
                 : 'text-slate-400 hover:text-white hover:bg-slate-900'
             }`}
           >
@@ -517,7 +546,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             onClick={() => setActiveTab('family')}
             className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
               activeTab === 'family'
-                ? 'bg-[#0052CC] text-white shadow'
+                ? 'bg-[#0284C7] text-white shadow'
                 : 'text-slate-400 hover:text-white hover:bg-slate-900'
             }`}
           >
@@ -527,7 +556,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             onClick={() => setActiveTab('insurance')}
             className={`px-3.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
               activeTab === 'insurance'
-                ? 'bg-[#0052CC] text-white shadow'
+                ? 'bg-[#0284C7] text-white shadow'
                 : 'text-slate-400 hover:text-white hover:bg-slate-900'
             }`}
           >
@@ -568,13 +597,13 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             <div className="bg-slate-950/80 p-6 rounded-2xl border border-slate-800 space-y-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-800 pb-4 gap-4">
                 <div>
-                  <h4 className="font-bold text-[#00B8D9] text-xs uppercase tracking-wider mb-1 flex items-center gap-2">
+                  <h4 className="font-bold text-[#0D9488] text-xs uppercase tracking-wider mb-1 flex items-center gap-2">
                     <Activity className="w-4 h-4" /> REQUIREMENT 1 • AI-POWERED PATIENT DASHBOARD
                   </h4>
                   <h2 className="text-xl sm:text-2xl font-extrabold text-white mb-2">Health Command Center</h2>
                   <p className="text-sm text-slate-400">Real-time wearable vitals sync, smart medication adherence tracking, and AI health assistant.</p>
                 </div>
-                <button className="bg-[#0052CC] hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg transition-colors">
+                <button className="bg-[#0284C7] hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg transition-colors">
                   <Download className="w-4 h-4" /> Download Health Report
                 </button>
               </div>
@@ -593,7 +622,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                 <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-5">
                   <div className="flex justify-between items-center">
                     <div>
-                      <span className="text-[10px] font-extrabold text-[#00B8D9] uppercase tracking-wider block">
+                      <span className="text-[10px] font-extrabold text-[#0D9488] uppercase tracking-wider block">
                         WEARABLE SYNC
                       </span>
                       <h4 className="font-bold text-white text-sm flex items-center gap-1.5">
@@ -615,22 +644,22 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                           : 'bg-slate-950 border-slate-800 text-slate-400'
                       }`}
                     >
-                      <Heart className="w-3.5 h-3.5 text-[#FF5630] mx-auto mb-1" />
+                      <Heart className="w-3.5 h-3.5 text-[#E11D48] mx-auto mb-1" />
                       <span className="text-[9px] block text-slate-400">Heart Rate</span>
-                      <span className="text-sm font-black text-[#FF5630]">76 BPM</span>
+                      <span className="text-sm font-black text-[#E11D48]">76 BPM</span>
                     </button>
 
                     <button
                       onClick={() => setSelectedVital('spo2')}
                       className={`p-2.5 rounded-xl border transition-all ${
                         selectedVital === 'spo2'
-                          ? 'bg-cyan-500/10 border-[#00B8D9] text-white font-bold'
+                          ? 'bg-cyan-500/10 border-[#0D9488] text-white font-bold'
                           : 'bg-slate-950 border-slate-800 text-slate-400'
                       }`}
                     >
-                      <Activity className="w-3.5 h-3.5 text-[#00B8D9] mx-auto mb-1" />
+                      <Activity className="w-3.5 h-3.5 text-[#0D9488] mx-auto mb-1" />
                       <span className="text-[9px] block text-slate-400">SpO2 Level</span>
-                      <span className="text-sm font-black text-[#00B8D9]">98%</span>
+                      <span className="text-sm font-black text-[#0D9488]">98%</span>
                     </button>
 
                     <button
@@ -651,7 +680,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                   <div className="bg-slate-950/50 p-4 rounded-xl border border-slate-800 space-y-2">
                     <div className="flex justify-between items-center text-[10px] text-slate-400 font-mono">
                       <span>Daily Trend (Today)</span>
-                      <span className="text-[#00B8D9]">
+                      <span className="text-[#0D9488]">
                         {selectedVital === 'hr' && 'Range: 68 - 84 BPM'}
                         {selectedVital === 'spo2' && 'Range: 97 - 99%'}
                         {selectedVital === 'temp' && 'Range: 98.1 - 98.6°F'}
@@ -663,8 +692,8 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                       <svg className="w-full h-full overflow-visible" viewBox="0 0 300 80">
                         <defs>
                           <linearGradient id="vitalGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#0052CC" stopOpacity="0.4" />
-                            <stop offset="100%" stopColor="#0052CC" stopOpacity="0.0" />
+                            <stop offset="0%" stopColor="#0284C7" stopOpacity="0.4" />
+                            <stop offset="100%" stopColor="#0284C7" stopOpacity="0.0" />
                           </linearGradient>
                         </defs>
                         <path
@@ -674,14 +703,14 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                         <path
                           d="M 0,50 Q 50,20 100,45 T 200,30 T 300,40"
                           fill="none"
-                          stroke={selectedVital === 'hr' ? '#FF5630' : selectedVital === 'spo2' ? '#00B8D9' : '#f59e0b'}
+                          stroke={selectedVital === 'hr' ? '#E11D48' : selectedVital === 'spo2' ? '#0D9488' : '#f59e0b'}
                           strokeWidth="3"
                         />
                         {/* Data Points */}
-                        <circle cx="50" cy="35" r="4" fill="#0052CC" />
-                        <circle cx="100" cy="45" r="4" fill="#00B8D9" />
-                        <circle cx="200" cy="30" r="4" fill="#00B8D9" />
-                        <circle cx="280" cy="40" r="5" fill="#FF5630" className="animate-ping" />
+                        <circle cx="50" cy="35" r="4" fill="#0284C7" />
+                        <circle cx="100" cy="45" r="4" fill="#0D9488" />
+                        <circle cx="200" cy="30" r="4" fill="#0D9488" />
+                        <circle cx="280" cy="40" r="5" fill="#E11D48" className="animate-ping" />
                       </svg>
                     </div>
 
@@ -699,7 +728,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                 <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-5">
                   <div className="flex flex-wrap justify-between items-center gap-2 mb-1">
                     <h4 className="font-bold text-white text-base flex items-center gap-2">
-                      <Pill className="w-5 h-5 text-[#0052CC]" /> Smart Pill Reminder Timeline
+                      <Pill className="w-5 h-5 text-[#0284C7]" /> Smart Pill Reminder Timeline
                     </h4>
                     <div className="flex items-center gap-2">
                       {user ? (
@@ -716,7 +745,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                       )}
                       <button
                         onClick={() => setIsAddingPill(!isAddingPill)}
-                        className="text-[11px] font-bold bg-[#0052CC] hover:bg-blue-600 text-white px-2.5 py-1 rounded-lg flex items-center gap-1"
+                        className="text-[11px] font-bold bg-[#0284C7] hover:bg-blue-600 text-white px-2.5 py-1 rounded-lg flex items-center gap-1"
                       >
                         <Plus className="w-3.5 h-3.5" /> Add Dose
                       </button>
@@ -733,7 +762,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                           value={newPillMed}
                           onChange={(e) => setNewPillMed(e.target.value)}
                           placeholder="Medicine (e.g. Metformin 500mg)"
-                          className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-[#0052CC]"
+                          className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-[#0284C7]"
                         />
                         <input
                           type="text"
@@ -741,7 +770,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                           value={newPillDosage}
                           onChange={(e) => setNewPillDosage(e.target.value)}
                           placeholder="Dosage (e.g. 1 tablet after dinner)"
-                          className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-[#0052CC]"
+                          className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-[#0284C7]"
                         />
                         <input
                           type="text"
@@ -749,7 +778,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                           value={newPillTime}
                           onChange={(e) => setNewPillTime(e.target.value)}
                           placeholder="Time (e.g. 08:00 PM)"
-                          className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-[#0052CC]"
+                          className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-[#0284C7]"
                         />
                       </div>
                       <div className="flex justify-end gap-2">
@@ -828,7 +857,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             <div className="bg-slate-950/80 p-6 rounded-2xl border border-slate-800 space-y-6 mt-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-4 gap-4">
                 <div>
-                  <h4 className="font-bold text-[#00B8D9] text-xs uppercase tracking-wider mb-1 flex items-center gap-2">
+                  <h4 className="font-bold text-[#0D9488] text-xs uppercase tracking-wider mb-1 flex items-center gap-2">
                     <Heart className="w-4 h-4" /> REQUIREMENT 5 • CHRONIC CONDITION MANAGEMENT & AI DIET PROTOCOLS
                   </h4>
                   <h2 className="text-xl sm:text-2xl font-extrabold text-white mb-2">Condition-Specific Care Pathways & Dietary Logging</h2>
@@ -836,7 +865,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-slate-400 text-sm">Active Program:</span>
-                  <select className="bg-slate-900 border border-slate-700 text-white font-bold py-2 px-4 rounded-xl text-sm focus:outline-none focus:border-[#0052CC]">
+                  <select className="bg-slate-900 border border-slate-700 text-white font-bold py-2 px-4 rounded-xl text-sm focus:outline-none focus:border-[#0284C7]">
                     <option>Type 2 Diabetes Control</option>
                     <option>Hypertension Management</option>
                     <option>Post-Cardiac Care</option>
@@ -852,9 +881,9 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                   <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl">
                     <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6">
                       <div>
-                        <span className="text-[10px] font-bold text-[#00B8D9] uppercase tracking-wider block mb-1">Post-Care Long-Term Program</span>
+                        <span className="text-[10px] font-bold text-[#0D9488] uppercase tracking-wider block mb-1">Post-Care Long-Term Program</span>
                         <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                          <Activity className="w-5 h-5 text-[#00B8D9]" /> Type 2 Diabetes Control Care Pathway
+                          <Activity className="w-5 h-5 text-[#0D9488]" /> Type 2 Diabetes Control Care Pathway
                         </h3>
                       </div>
                       <div className="text-right">
@@ -876,7 +905,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                       </div>
                       <div className="bg-slate-950/50 border border-slate-800 p-4 rounded-xl">
                         <p className="text-[10px] text-slate-500 mb-1">Target Post-Prandial</p>
-                        <p className="text-sm font-bold text-[#00B8D9]">120 - 150 mg/dL</p>
+                        <p className="text-sm font-bold text-[#0D9488]">120 - 150 mg/dL</p>
                       </div>
                       <div className="bg-slate-950/50 border border-slate-800 p-4 rounded-xl">
                         <p className="text-[10px] text-slate-500 mb-1">Target Blood Pressure</p>
@@ -953,9 +982,9 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                     <div className="md:col-span-4 bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-5 flex flex-col">
                       <div className="flex justify-between items-center mb-2">
                         <h4 className="font-bold text-white text-base flex items-center gap-2">
-                          <Activity className="w-5 h-5 text-[#0052CC]" /> Daily Vital & Wearable Log
+                          <Activity className="w-5 h-5 text-[#0284C7]" /> Daily Vital & Wearable Log
                         </h4>
-                        <div className="text-[9px] text-[#00B8D9] font-bold uppercase tracking-wider flex items-center gap-1">
+                        <div className="text-[9px] text-[#0D9488] font-bold uppercase tracking-wider flex items-center gap-1">
                           Bluetooth Sync Ready
                         </div>
                       </div>
@@ -982,7 +1011,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                           <input type="text" defaultValue="74.0" className="w-full bg-slate-950 border border-slate-800 text-white text-sm font-bold rounded-lg px-3 py-2 focus:outline-none" />
                         </div>
                       </div>
-                      <button className="w-full bg-[#0052CC] hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm transition-colors mt-auto">
+                      <button className="w-full bg-[#0284C7] hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm transition-colors mt-auto">
                         + Log Today's Vitals
                       </button>
                     </div>
@@ -1005,7 +1034,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                         {/* Breakfast Protocol */}
                         <div className="bg-slate-950/50 border border-slate-800 p-5 rounded-xl">
                           <div className="flex justify-between items-center mb-3">
-                            <h4 className="font-bold text-[#00B8D9] text-xs uppercase tracking-wider">Breakfast Meal Protocol</h4>
+                            <h4 className="font-bold text-[#0D9488] text-xs uppercase tracking-wider">Breakfast Meal Protocol</h4>
                             <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/50 border border-emerald-500/20 px-2 py-0.5 rounded">Glycemic Load: Low</span>
                           </div>
                           <p className="text-xs text-slate-300 mb-2 leading-relaxed">
@@ -1014,8 +1043,8 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                           <p className="text-xs text-slate-300 mb-4 leading-relaxed">
                             <strong className="text-red-400">Foods to Avoid:</strong> White Bread / Sweetened Cereals • Packaged Fruit Juices • Fried Refined Flour Items
                           </p>
-                          <div className="bg-[#0052CC]/10 border border-[#0052CC]/30 p-3 rounded-lg flex items-start gap-2">
-                            <Sparkles className="w-4 h-4 text-[#00B8D9] shrink-0 mt-0.5" />
+                          <div className="bg-[#0284C7]/10 border border-[#0284C7]/30 p-3 rounded-lg flex items-start gap-2">
+                            <Sparkles className="w-4 h-4 text-[#0D9488] shrink-0 mt-0.5" />
                             <p className="text-[11px] text-slate-300 leading-relaxed">
                               AI Recommendation: High Post-Prandial Blood Sugar (185 mg/dL) detected in recent lab report. Pair complex carbohydrates with healthy proteins and 1 tbsp cinnamon or fenugreek water.
                             </p>
@@ -1025,7 +1054,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                         {/* Lunch Protocol */}
                         <div className="bg-slate-950/50 border border-slate-800 p-5 rounded-xl">
                           <div className="flex justify-between items-center mb-3">
-                            <h4 className="font-bold text-[#00B8D9] text-xs uppercase tracking-wider">Lunch Meal Protocol</h4>
+                            <h4 className="font-bold text-[#0D9488] text-xs uppercase tracking-wider">Lunch Meal Protocol</h4>
                             <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/50 border border-emerald-500/20 px-2 py-0.5 rounded">Glycemic Load: Low</span>
                           </div>
                           <p className="text-xs text-slate-300 mb-2 leading-relaxed">
@@ -1034,8 +1063,8 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                           <p className="text-xs text-slate-300 mb-4 leading-relaxed">
                             <strong className="text-red-400">Foods to Avoid:</strong> Polished White Rice • Sweetened Yogurt • Creamy Gravies
                           </p>
-                          <div className="bg-[#0052CC]/10 border border-[#0052CC]/30 p-3 rounded-lg flex items-start gap-2">
-                            <Sparkles className="w-4 h-4 text-[#00B8D9] shrink-0 mt-0.5" />
+                          <div className="bg-[#0284C7]/10 border border-[#0284C7]/30 p-3 rounded-lg flex items-start gap-2">
+                            <Sparkles className="w-4 h-4 text-[#0D9488] shrink-0 mt-0.5" />
                             <p className="text-[11px] text-slate-300 leading-relaxed">
                               AI Recommendation: Lemon dressing enhances non-heme iron absorption from palak (spinach) to support Hemoglobin recovery.
                             </p>
@@ -1072,13 +1101,13 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
               <div className="flex justify-between items-center border-b border-slate-800 pb-4">
                 <div>
                   <h4 className="font-bold text-white text-base flex items-center gap-2">
-                    <QrCode className="w-5 h-5 text-[#00B8D9]" /> ABHA Health Summary & QR Pass
+                    <QrCode className="w-5 h-5 text-[#0D9488]" /> ABHA Health Summary & QR Pass
                   </h4>
                   <p className="text-xs text-slate-400">Linked to Ayushman Bharat Digital Mission (ABDM)</p>
                 </div>
                 <button
                   onClick={() => setIsEditingProfile(!isEditingProfile)}
-                  className="text-xs text-[#0052CC] hover:underline font-bold"
+                  className="text-xs text-[#0284C7] hover:underline font-bold"
                 >
                   {isEditingProfile ? 'Save Profile' : 'Edit Info'}
                 </button>
@@ -1093,11 +1122,11 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">ABHA Number:</span>
-                      <strong className="font-mono text-[#00B8D9]">{patientProfile.abhaId}</strong>
+                      <strong className="font-mono text-[#0D9488]">{patientProfile.abhaId}</strong>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Blood Group:</span>
-                      <strong className="text-[#FF5630] font-bold">{patientProfile.bloodGroup}</strong>
+                      <strong className="text-[#E11D48] font-bold">{patientProfile.bloodGroup}</strong>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Known Allergies:</span>
@@ -1112,7 +1141,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                   <div className="flex gap-3">
                     <button
                       onClick={() => setIsQRModalOpen(true)}
-                      className="bg-[#0052CC] hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-md"
+                      className="bg-[#0284C7] hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-md"
                     >
                       <QrCode className="w-4 h-4" /> Open Fullscreen QR Modal
                     </button>
@@ -1122,16 +1151,16 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                 <div className="bg-gradient-to-br from-slate-900 to-blue-950 p-6 rounded-2xl border border-blue-500/30 text-center space-y-3">
                   <div className="bg-white p-4 rounded-xl inline-block shadow-inner">
                     <div className="w-36 h-36 bg-slate-950 p-2 rounded-lg flex flex-col justify-between items-center relative overflow-hidden">
-                      <div className="w-full h-full border-2 border-dashed border-[#00B8D9] rounded flex flex-wrap p-1 gap-1 justify-center items-center">
-                        <div className="w-8 h-8 bg-[#00B8D9] rounded-sm"></div>
+                      <div className="w-full h-full border-2 border-dashed border-[#0D9488] rounded flex flex-wrap p-1 gap-1 justify-center items-center">
+                        <div className="w-8 h-8 bg-[#0D9488] rounded-sm"></div>
                         <div className="w-8 h-8 bg-slate-100 rounded-sm"></div>
-                        <div className="w-8 h-8 bg-[#0052CC] rounded-sm"></div>
+                        <div className="w-8 h-8 bg-[#0284C7] rounded-sm"></div>
                         <div className="w-12 h-6 bg-slate-100 rounded-sm"></div>
-                        <div className="w-6 h-6 bg-[#00B8D9] rounded-sm"></div>
+                        <div className="w-6 h-6 bg-[#0D9488] rounded-sm"></div>
                       </div>
                     </div>
                   </div>
-                  <p className="text-xs font-mono font-bold text-[#00B8D9]">{patientProfile.abhaId}</p>
+                  <p className="text-xs font-mono font-bold text-[#0D9488]">{patientProfile.abhaId}</p>
                   <p className="text-[11px] text-slate-400">Scan at any NABH hospital for &lt;0.2s ER check-in</p>
                 </div>
               </div>
@@ -1141,10 +1170,10 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
           {/* TAB 3: EXPRESS PHARMACY STORE */}
           {activeTab === 'pharmacy' && (
             <div className="space-y-4">
-              <div className="flex justify-between items-center bg-cyan-950/40 border border-[#00B8D9]/30 p-4 rounded-xl">
+              <div className="flex justify-between items-center bg-cyan-950/40 border border-[#0D9488]/30 p-4 rounded-xl">
                 <div>
                   <h4 className="font-bold text-white text-sm flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-[#00B8D9]" /> Hyperlocal 15-Minute Medicine Express
+                    <Clock className="w-4 h-4 text-[#0D9488]" /> Hyperlocal 15-Minute Medicine Express
                   </h4>
                   <p className="text-xs text-slate-300">Cold-chain emergency medicines delivered directly to Rahul Sharma.</p>
                 </div>
@@ -1169,7 +1198,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                   <div key={med.id} className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
                     <div>
                       <div className="flex justify-between items-start mb-2">
-                        <span className="text-[10px] font-bold text-[#00B8D9] uppercase tracking-wider bg-blue-500/10 px-2 py-0.5 rounded border border-[#00B8D9]/30">
+                        <span className="text-[10px] font-bold text-[#0D9488] uppercase tracking-wider bg-blue-500/10 px-2 py-0.5 rounded border border-[#0D9488]/30">
                           {med.category}
                         </span>
                         <span className="text-xs font-bold text-emerald-400 flex items-center gap-1">
@@ -1184,7 +1213,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                       <span className="text-sm font-extrabold text-white">₹{med.price}</span>
                       <button
                         onClick={() => addToCart(med.id)}
-                        className="bg-[#0052CC] hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-bold flex items-center gap-1"
+                        className="bg-[#0284C7] hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-bold flex items-center gap-1"
                       >
                         <Plus className="w-3.5 h-3.5" /> Add ({cart[med.id] || 0})
                       </button>
@@ -1200,17 +1229,17 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             <div className="bg-slate-950/80 p-6 rounded-2xl border border-slate-800 space-y-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-800 pb-4 gap-4">
                 <div>
-                  <h4 className="font-bold text-[#00B8D9] text-xs uppercase tracking-wider mb-1 flex items-center gap-2">
+                  <h4 className="font-bold text-[#0D9488] text-xs uppercase tracking-wider mb-1 flex items-center gap-2">
                     <Thermometer className="w-4 h-4" /> REQUIREMENT 1 • AT-HOME DIAGNOSTICS & AI LAB INGESTION
                   </h4>
                   <h2 className="text-xl sm:text-2xl font-extrabold text-white mb-2">Home Sample Collection & Lab Report Parsing</h2>
                   <p className="text-sm text-slate-400">Schedule doorstep blood/urine collection and ingest PDF lab reports into structured EHR with AI critical alerts.</p>
                 </div>
                 <div className="flex gap-2">
-                  <button className="bg-[#0052CC] hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg whitespace-nowrap transition-colors">
+                  <button className="bg-[#0284C7] hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg whitespace-nowrap transition-colors">
                     <Thermometer className="w-4 h-4" /> Book Sample Collection
                   </button>
-                  <button className="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 border border-slate-700 whitespace-nowrap transition-colors" onClick={() => alert("PDF Analyzed! Hemoglobin is stable. No critical AI alerts triggered.")}>
+                  <button className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 border border-slate-700 whitespace-nowrap transition-colors" onClick={() => notifyUser("PDF Analyzed! Hemoglobin is stable (13.8 g/dL). No critical AI alerts triggered.")}>
                     <Download className="w-4 h-4" /> Parse PDF Report & AI Alerts
                   </button>
                 </div>
@@ -1224,7 +1253,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                       <Thermometer className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold text-[#00B8D9] uppercase tracking-wider mb-0.5">Active Phlebotomist Dispatch</p>
+                      <p className="text-[10px] font-bold text-[#0D9488] uppercase tracking-wider mb-0.5">Active Phlebotomist Dispatch</p>
                       <h3 className="text-lg font-bold text-white">Full Body Comprehensive Health Panel</h3>
                     </div>
                   </div>
@@ -1254,18 +1283,18 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
               </div>
 
               <h4 className="font-bold text-white text-base flex items-center gap-2 mt-8 mb-4">
-                <Thermometer className="w-5 h-5 text-[#00B8D9]" /> Select Diagnostic Test Package:
+                <Thermometer className="w-5 h-5 text-[#0D9488]" /> Select Diagnostic Test Package:
               </h4>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Left Column: Test Packages */}
                 <div className="lg:col-span-7 space-y-4">
                   {/* Package 1 (Selected) */}
-                  <div className="bg-slate-900 border-2 border-[#0052CC] p-5 rounded-xl space-y-4 cursor-pointer relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-[#0052CC]/10 rounded-bl-full -z-10"></div>
+                  <div className="bg-slate-900 border-2 border-[#0284C7] p-5 rounded-xl space-y-4 cursor-pointer relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-[#0284C7]/10 rounded-bl-full -z-10"></div>
                     <div className="flex justify-between items-start">
                       <div>
-                        <span className="inline-block bg-[#0052CC]/20 text-[#00B8D9] text-[10px] font-bold px-2.5 py-1 rounded-md mb-2 uppercase tracking-wider">Annual Preventive Health Checkup</span>
+                        <span className="inline-block bg-[#0284C7]/20 text-[#0D9488] text-[10px] font-bold px-2.5 py-1 rounded-md mb-2 uppercase tracking-wider">Annual Preventive Health Checkup</span>
                         <h3 className="text-base font-bold text-white">Full Body Comprehensive Health Panel</h3>
                       </div>
                       <div className="text-right">
@@ -1285,7 +1314,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                     
                     <div className="flex justify-between items-center text-xs pt-2">
                       <span className="text-slate-400">Fasting: <strong className="text-amber-400">10 Hours Fasting Required</strong></span>
-                      <span className="text-slate-400">Results in: <strong className="text-[#00B8D9]">12 Hours</strong></span>
+                      <span className="text-slate-400">Results in: <strong className="text-[#0D9488]">12 Hours</strong></span>
                     </div>
                   </div>
 
@@ -1293,7 +1322,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                   <div className="bg-slate-900 border border-slate-800 hover:border-slate-700 p-5 rounded-xl space-y-4 cursor-pointer transition-colors">
                     <div className="flex justify-between items-start">
                       <div>
-                        <span className="inline-block bg-[#00B8D9]/10 text-[#00B8D9] text-[10px] font-bold px-2.5 py-1 rounded-md mb-2 uppercase tracking-wider">Cardiovascular Risk Prevention</span>
+                        <span className="inline-block bg-[#0D9488]/10 text-[#0D9488] text-[10px] font-bold px-2.5 py-1 rounded-md mb-2 uppercase tracking-wider">Cardiovascular Risk Prevention</span>
                         <h3 className="text-base font-bold text-white">Advanced Cardiac & Lipid Shield</h3>
                       </div>
                       <div className="text-right">
@@ -1312,7 +1341,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                     
                     <div className="flex justify-between items-center text-xs pt-2">
                       <span className="text-slate-400">Fasting: <strong className="text-amber-400">12 Hours Fasting Required</strong></span>
-                      <span className="text-slate-400">Results in: <strong className="text-[#00B8D9]">8 Hours</strong></span>
+                      <span className="text-slate-400">Results in: <strong className="text-[#0D9488]">8 Hours</strong></span>
                     </div>
                   </div>
 
@@ -1320,7 +1349,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                   <div className="bg-slate-900 border border-slate-800 hover:border-slate-700 p-5 rounded-xl space-y-4 cursor-pointer transition-colors">
                     <div className="flex justify-between items-start">
                       <div>
-                        <span className="inline-block bg-[#00B8D9]/10 text-[#00B8D9] text-[10px] font-bold px-2.5 py-1 rounded-md mb-2 uppercase tracking-wider">Quarterly Diabetic Progress Tracking</span>
+                        <span className="inline-block bg-[#0D9488]/10 text-[#0D9488] text-[10px] font-bold px-2.5 py-1 rounded-md mb-2 uppercase tracking-wider">Quarterly Diabetic Progress Tracking</span>
                         <h3 className="text-base font-bold text-white">Diabetes & Metabolic Control Monitor</h3>
                       </div>
                       <div className="text-right">
@@ -1338,7 +1367,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                     
                     <div className="flex justify-between items-center text-xs pt-2">
                       <span className="text-slate-400">Fasting: <strong className="text-amber-400">8 Hours Fasting Required</strong></span>
-                      <span className="text-slate-400">Results in: <strong className="text-[#00B8D9]">6 Hours</strong></span>
+                      <span className="text-slate-400">Results in: <strong className="text-[#0D9488]">6 Hours</strong></span>
                     </div>
                   </div>
                 </div>
@@ -1347,7 +1376,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                 <div className="lg:col-span-5">
                   <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-5 sticky top-6">
                     <h4 className="font-bold text-white flex items-center gap-2 mb-2">
-                      <Thermometer className="w-5 h-5 text-[#00B8D9]" /> Schedule Doorstep Collection
+                      <Thermometer className="w-5 h-5 text-[#0D9488]" /> Schedule Doorstep Collection
                     </h4>
                     
                     <div className="space-y-4">
@@ -1379,7 +1408,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                         </select>
                       </div>
                       
-                      <button className="w-full bg-[#0052CC] hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm transition-colors mt-2 flex justify-center items-center gap-2 shadow-lg">
+                      <button className="w-full bg-[#0284C7] hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm transition-colors mt-2 flex justify-center items-center gap-2 shadow-lg">
                         <CheckCircle2 className="w-4 h-4" /> Confirm Doorstep Collection Booking (₹1499)
                       </button>
                     </div>
@@ -1394,13 +1423,13 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             <div className="bg-slate-950/80 p-6 rounded-2xl border border-slate-800 space-y-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-800 pb-4 gap-4">
                 <div>
-                  <h4 className="font-bold text-[#00B8D9] text-xs uppercase tracking-wider mb-1 flex items-center gap-2">
+                  <h4 className="font-bold text-[#0D9488] text-xs uppercase tracking-wider mb-1 flex items-center gap-2">
                     <User className="w-4 h-4" /> REQUIREMENT 2 • CAREGIVER & DEPENDENT CIRCLE (FAMILY PORTAL)
                   </h4>
                   <h2 className="text-xl sm:text-2xl font-extrabold text-white mb-2">Proxy Management & Caregiver Pill Adherence</h2>
                   <p className="text-sm text-slate-400">Manage health profiles for elderly parents and minor children. Automatic caregiver alerts trigger when missed medication thresholds occur.</p>
                 </div>
-                <button className="bg-[#0052CC] hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg whitespace-nowrap transition-colors">
+                <button className="bg-[#0284C7] hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg whitespace-nowrap transition-colors">
                   <Plus className="w-4 h-4" /> Add Family Dependent
                 </button>
               </div>
@@ -1443,9 +1472,9 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                 {/* Profile 1: Self */}
                 <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex flex-col justify-between space-y-4">
                   <div>
-                    <div className="bg-slate-800 text-[#00B8D9] text-[10px] font-bold px-2 py-1 rounded w-fit mb-3 uppercase">Self</div>
+                    <div className="bg-slate-800 text-[#0D9488] text-[10px] font-bold px-2 py-1 rounded w-fit mb-3 uppercase">Self</div>
                     <h3 className="text-lg font-bold text-white mb-1">Rahul Sharma</h3>
-                    <p className="text-xs text-slate-400 mb-4">Age: <strong className="text-white">29y</strong> • Blood: <strong className="text-red-400">O+</strong> • <span className="text-[#00B8D9]">91-4832-1092-4810</span></p>
+                    <p className="text-xs text-slate-400 mb-4">Age: <strong className="text-white">29y</strong> • Blood: <strong className="text-red-400">O+</strong> • <span className="text-[#0D9488]">91-4832-1092-4810</span></p>
                     
                     <div className="space-y-1.5 border-t border-slate-800 pt-3">
                       <p className="text-[10px] text-slate-400">Chronic: <strong className="text-white">Mild Asthma</strong></p>
@@ -1460,8 +1489,8 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                 </div>
 
                 {/* Profile 2: Elderly Parent */}
-                <div className="bg-slate-900 border-2 border-[#0052CC] p-5 rounded-2xl flex flex-col justify-between space-y-4 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-[#0052CC]/10 rounded-bl-full -z-10"></div>
+                <div className="bg-slate-900 border-2 border-[#0284C7] p-5 rounded-2xl flex flex-col justify-between space-y-4 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-[#0284C7]/10 rounded-bl-full -z-10"></div>
                   <div>
                     <div className="flex justify-between items-start mb-3">
                       <div className="bg-slate-800 text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Elderly Parent</div>
@@ -1470,7 +1499,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                       </div>
                     </div>
                     <h3 className="text-lg font-bold text-white mb-1">Ramesh Sharma</h3>
-                    <p className="text-xs text-slate-400 mb-4">Age: <strong className="text-white">68y</strong> • Blood: <strong className="text-red-400">B+</strong> • <span className="text-[#00B8D9]">91-1029-7744-8902</span></p>
+                    <p className="text-xs text-slate-400 mb-4">Age: <strong className="text-white">68y</strong> • Blood: <strong className="text-red-400">B+</strong> • <span className="text-[#0D9488]">91-1029-7744-8902</span></p>
                     
                     <div className="space-y-1.5 border-t border-slate-800 pt-3">
                       <p className="text-[10px] text-slate-400">Chronic: <strong className="text-white">Type 2 Diabetes, Hypertension</strong></p>
@@ -1489,7 +1518,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                   <div>
                     <div className="bg-slate-800 text-white text-[10px] font-bold px-2 py-1 rounded w-fit mb-3 uppercase tracking-wider">Minor Child</div>
                     <h3 className="text-lg font-bold text-white mb-1">Ananya Sharma</h3>
-                    <p className="text-xs text-slate-400 mb-4">Age: <strong className="text-white">7y</strong> • Blood: <strong className="text-red-400">O+</strong> • <span className="text-[#00B8D9]">91-8820-1122-3004</span></p>
+                    <p className="text-xs text-slate-400 mb-4">Age: <strong className="text-white">7y</strong> • Blood: <strong className="text-red-400">O+</strong> • <span className="text-[#0D9488]">91-8820-1122-3004</span></p>
                     
                     <div className="space-y-1.5 border-t border-slate-800 pt-3">
                       <p className="text-[10px] text-slate-400">Chronic: <strong className="text-white">Pediatric Asthma Intake</strong></p>
@@ -1508,7 +1537,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
               <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 mt-4">
                 <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6">
                   <div>
-                    <h5 className="text-[10px] font-bold text-[#00B8D9] uppercase tracking-wider mb-1">Proxy Control Panel</h5>
+                    <h5 className="text-[10px] font-bold text-[#0D9488] uppercase tracking-wider mb-1">Proxy Control Panel</h5>
                     <h4 className="text-lg font-bold text-white">Managing Health Profile for: Ramesh Sharma (Elderly Parent)</h4>
                   </div>
                   <div className="bg-emerald-950/50 border border-emerald-500/30 text-emerald-400 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
@@ -1518,17 +1547,17 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-5">
-                    <p className="text-[10px] font-bold text-[#00B8D9] mb-1">1. SMART PILL ADHERENCE HISTORY</p>
+                    <p className="text-[10px] font-bold text-[#0D9488] mb-1">1. SMART PILL ADHERENCE HISTORY</p>
                     <p className="text-sm font-bold text-white mb-2">2 Missed Doses Flagged Today</p>
                     <p className="text-[11px] text-slate-400 leading-relaxed">Smart dispenser syncs every 15 minutes. Caregiver escalation triggered if 2 doses missed.</p>
                   </div>
                   <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-5">
-                    <p className="text-[10px] font-bold text-[#00B8D9] mb-1">2. PROXY PRESCRIPTION ORDERS</p>
+                    <p className="text-[10px] font-bold text-[#0D9488] mb-1">2. PROXY PRESCRIPTION ORDERS</p>
                     <p className="text-sm font-bold text-white mb-2">Direct Express Dispatch Enabled</p>
                     <p className="text-[11px] text-slate-400 leading-relaxed">Orders placed for Ramesh Sharma will auto-deliver to home address with SMS status to caregiver.</p>
                   </div>
                   <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-5">
-                    <p className="text-[10px] font-bold text-[#00B8D9] mb-1">3. EMERGENCY HEALTH PASS</p>
+                    <p className="text-[10px] font-bold text-[#0D9488] mb-1">3. EMERGENCY HEALTH PASS</p>
                     <p className="text-sm font-bold text-white mb-2">Offline Lockscreen QR Generated</p>
                     <p className="text-[11px] text-slate-400 leading-relaxed">Emergency responders can scan Ramesh Sharma's QR to access blood group and allergies immediately.</p>
                   </div>
@@ -1543,15 +1572,15 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             <div className="bg-slate-950/80 p-6 rounded-2xl border border-slate-800 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-4 gap-4">
                 <div>
-                  <h4 className="font-bold text-[#00B8D9] text-xs uppercase tracking-wider mb-1 flex items-center gap-2">
+                  <h4 className="font-bold text-[#0D9488] text-xs uppercase tracking-wider mb-1 flex items-center gap-2">
                     <CreditCard className="w-4 h-4" /> REQUIREMENT 3 • INSTANT CASHLESS INSURANCE PRE-AUTHORIZATION
                   </h4>
                   <h2 className="text-xl sm:text-2xl font-extrabold text-white mb-2">Policy Syncing & Hospital TPA Desk Pre-Auth</h2>
                   <p className="text-sm text-slate-400">Link health insurance policies alongside ABHA ID for instant cashless pre-authorization pushed automatically to hospital reception upon QR scan.</p>
                 </div>
                 <button
-                  onClick={() => alert("Simulating hospital admission scan. TPA payload sent!")}
-                  className="bg-[#0052CC] hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg whitespace-nowrap transition-colors"
+                  onClick={() => notifyUser("Hospital admission QR scan simulated — ABHA cashless TPA payload transmitted!")}
+                  className="bg-[#0284C7] hover:bg-sky-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg whitespace-nowrap transition-colors"
                 >
                   <RefreshCw className="w-4 h-4" /> Simulate QR Admission Pre-Auth
                 </button>
@@ -1567,7 +1596,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                           <Shield className="w-6 h-6" />
                         </div>
                         <div>
-                          <p className="text-[10px] font-bold text-[#00B8D9] uppercase tracking-wider">Verified Health Insurance Policy</p>
+                          <p className="text-[10px] font-bold text-[#0D9488] uppercase tracking-wider">Verified Health Insurance Policy</p>
                           <h3 className="text-lg font-bold text-white">{patientProfile.insuranceProvider || 'Care Health Insurance / Niva Bupa'}</h3>
                         </div>
                       </div>
@@ -1588,21 +1617,21 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                       </div>
                       <div className="bg-slate-950 border border-slate-800 p-3 rounded-xl">
                         <p className="text-[10px] text-slate-500 mb-1">TPA Desk Contact</p>
-                        <p className="text-sm font-bold text-[#00B8D9] truncate">Medi Assist Insurance TPA</p>
+                        <p className="text-sm font-bold text-[#0D9488] truncate">Medi Assist Insurance TPA</p>
                       </div>
                     </div>
                   </div>
                   
                   <div className="flex items-center justify-between pt-4 border-t border-slate-800">
                     <p className="text-xs text-slate-400">Primary Insured: <strong className="text-white">{patientProfile.name}</strong></p>
-                    <button className="text-xs font-bold text-[#00B8D9] hover:underline">+ Link Additional Policy / Scheme</button>
+                    <button className="text-xs font-bold text-[#0D9488] hover:underline">+ Link Additional Policy / Scheme</button>
                   </div>
                 </div>
 
                 {/* Form Linker */}
                 <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
                   <h4 className="font-bold text-white flex items-center gap-2 mb-2">
-                    <ClipboardList className="w-5 h-5 text-[#00B8D9]" /> Policy & Scheme Linker
+                    <ClipboardList className="w-5 h-5 text-[#0D9488]" /> Policy & Scheme Linker
                   </h4>
                   <p className="text-xs text-slate-400 mb-4">Sync Ayushman Bharat (PM-JAY) card or private cashless health insurance with your ABHA ID.</p>
                   
@@ -1619,7 +1648,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                       <label className="block text-[11px] text-slate-400 mb-1">Sum Insured Amount (₹)</label>
                       <input type="text" readOnly value="500000" className="w-full bg-slate-950 border border-slate-800 text-white text-sm rounded-lg px-4 py-2.5 focus:outline-none" />
                     </div>
-                    <button className="w-full bg-[#0052CC] hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors mt-2">
+                    <button className="w-full bg-[#0284C7] hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors mt-2">
                       Verify & Sync Policy with ABHA
                     </button>
                   </div>
@@ -1630,7 +1659,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
               <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl mt-6">
                 <div className="flex justify-between items-center mb-6">
                   <div>
-                    <h5 className="text-[10px] font-bold text-[#00B8D9] uppercase tracking-wider mb-1">Automated TPA Pre-Authorization Desk</h5>
+                    <h5 className="text-[10px] font-bold text-[#0D9488] uppercase tracking-wider mb-1">Automated TPA Pre-Authorization Desk</h5>
                     <h4 className="text-lg font-bold text-white">Hospital Admission Pre-Auth Status (#PA-88201)</h4>
                   </div>
                   <div className="bg-emerald-950 border border-emerald-500/30 px-3 py-1 rounded-full flex items-center gap-1.5">
@@ -1684,7 +1713,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                     <p className="text-xs text-slate-300">
                       <strong className="text-emerald-400">TPA Confirmation:</strong> Pre-Authorization Approved for ₹1,50,000 cashless ER admission. Zero deposit mandatory upon arrival.
                     </p>
-                    <button className="bg-[#0052CC] hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg text-xs flex items-center justify-center gap-2 whitespace-nowrap transition-colors">
+                    <button className="bg-[#0284C7] hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg text-xs flex items-center justify-center gap-2 whitespace-nowrap transition-colors">
                       <Download className="w-4 h-4" /> Download Cashless Pre-Auth Letter (PDF)
                     </button>
                   </div>
@@ -1703,7 +1732,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
       {/* HEALTH QR CODE MODAL DISPLAYING ABHA-LINKED CODE & OFFLINE SUMMARY */}
       {isQRModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border-2 border-[#0052CC] rounded-3xl max-w-md w-full p-6 relative shadow-2xl text-white space-y-5 animate-fadeIn">
+          <div className="bg-slate-900 border-2 border-[#0284C7] rounded-3xl max-w-md w-full p-6 relative shadow-2xl text-white space-y-5 animate-fadeIn">
             
             <button
               onClick={() => setIsQRModalOpen(false)}
@@ -1713,7 +1742,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             </button>
 
             <div className="text-center space-y-1">
-              <span className="text-[10px] uppercase font-black text-[#00B8D9] tracking-widest block">
+              <span className="text-[10px] uppercase font-black text-[#0D9488] tracking-widest block">
                 NATIONAL HEALTH STACK (ABDM)
               </span>
               <h3 className="text-xl font-extrabold text-white">Universal Health QR Pass</h3>
@@ -1723,15 +1752,15 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             {/* Visual QR Pass Display */}
             <div className="bg-white p-5 rounded-2xl text-slate-950 text-center shadow-inner space-y-3">
               <div className="w-44 h-44 bg-slate-950 p-3 rounded-xl mx-auto flex flex-col justify-between items-center relative overflow-hidden">
-                <div className="w-full h-full border-2 border-dashed border-[#00B8D9] rounded-lg flex flex-wrap p-1.5 gap-1.5 justify-center items-center">
-                  <div className="w-10 h-10 bg-[#0052CC] rounded-sm"></div>
+                <div className="w-full h-full border-2 border-dashed border-[#0D9488] rounded-lg flex flex-wrap p-1.5 gap-1.5 justify-center items-center">
+                  <div className="w-10 h-10 bg-[#0284C7] rounded-sm"></div>
                   <div className="w-10 h-10 bg-slate-100 rounded-sm"></div>
-                  <div className="w-10 h-10 bg-[#00B8D9] rounded-sm"></div>
+                  <div className="w-10 h-10 bg-[#0D9488] rounded-sm"></div>
                   <div className="w-14 h-8 bg-slate-100 rounded-sm"></div>
-                  <div className="w-8 h-8 bg-[#0052CC] rounded-sm"></div>
+                  <div className="w-8 h-8 bg-[#0284C7] rounded-sm"></div>
                   <div className="w-12 h-12 bg-slate-100 rounded-sm"></div>
                 </div>
-                <span className="text-[9px] font-mono text-[#00B8D9] z-10 bg-slate-900 px-1.5 py-0.5 rounded font-bold">
+                <span className="text-[9px] font-mono text-[#0D9488] z-10 bg-slate-900 px-1.5 py-0.5 rounded font-bold">
                   OFFLINE SUMMARY ENCRYPTED
                 </span>
               </div>
@@ -1743,7 +1772,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
 
             {/* Offline Health Summary Details & Vitals */}
             <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs space-y-3">
-              <h4 className="font-bold text-[#00B8D9] text-xs uppercase tracking-wider flex items-center gap-1.5">
+              <h4 className="font-bold text-[#0D9488] text-xs uppercase tracking-wider flex items-center gap-1.5">
                 <Activity className="w-4 h-4 text-emerald-400" /> Auto-Synced Live Vitals & Profile
               </h4>
               
@@ -1754,7 +1783,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                 </div>
                 <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800/80">
                   <span className="text-slate-500 block text-[10px] uppercase font-bold">Blood Group</span>
-                  <strong className="text-[#FF5630] font-bold">{patientProfile.bloodGroup}</strong>
+                  <strong className="text-[#E11D48] font-bold">{patientProfile.bloodGroup}</strong>
                 </div>
                 <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800/80">
                   <span className="text-slate-500 block text-[10px] uppercase font-bold">Emergency Phone</span>
@@ -1785,7 +1814,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
 
             {/* Instant Cashless Insurance Pre-Authorization */}
             <div className="bg-emerald-950/40 p-3 rounded-xl border border-emerald-500/30 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-emerald-900/40 transition-colors"
-                 onClick={() => alert("Pre-Auth Submitted! Preliminary clinical summary and ABHA details pushed to Hospital TPA desk.")}>
+                 onClick={() => notifyUser("Pre-Auth Submitted! Preliminary clinical summary and ABHA details pushed to Hospital TPA desk.")}>
               <div className="flex items-center gap-3">
                 <div className="bg-emerald-500/20 p-2 rounded-lg text-emerald-400">
                   <ShieldAlert className="w-5 h-5" />
@@ -1804,10 +1833,10 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
             <div className="flex flex-col gap-2">
               <button
                 onClick={() => {
-                  alert('Emergency Health QR saved to local device wallet (Apple Wallet / Google Wallet) for offline access.');
+                  notifyUser('Emergency Health QR saved to local device wallet for offline access.');
                   setIsQRModalOpen(false);
                 }}
-                className="w-full bg-[#0052CC] hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md transition-colors"
+                className="w-full bg-[#0284C7] hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md transition-colors"
               >
                 <Smartphone className="w-4 h-4" /> Save to Device Wallet (Offline)
               </button>
@@ -1815,7 +1844,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
               <div className="flex gap-2">
                 <button
                   onClick={() => {
-                    alert('Encrypted Health Summary Card Downloaded successfully.');
+                    notifyUser('Encrypted Health Summary Card downloaded to your device.');
                   }}
                   className="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-slate-700"
                 >

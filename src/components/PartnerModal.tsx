@@ -80,12 +80,12 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
 
         {/* Modal Header */}
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0052CC] to-[#00B8D9] flex items-center justify-center text-white shadow-lg">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0284C7] to-[#0D9488] flex items-center justify-center text-white shadow-lg">
             <Building2 className="w-6 h-6" />
           </div>
           <div>
             <h3 className="text-xl font-bold text-white">Partner With HealPulse Ecosystem</h3>
-            <p className="text-xs text-slate-400">Join our connected network of hospitals, doctors, pharmacies & insurers.</p>
+            <p className="text-xs text-slate-400">Join our connected network of hospitals, doctors, pharmacies &amp; insurers.</p>
           </div>
         </div>
 

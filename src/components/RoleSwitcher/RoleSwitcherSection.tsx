@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Stethoscope, Building2, Truck, Sparkles, ArrowRight, } from 'lucide-react';
+import { User, Stethoscope, Building2, Truck, ArrowRight } from 'lucide-react';
 import { UserRole } from '../../types';
 import { PatientRoleView } from './PatientRoleView';
 import { DoctorRoleView } from './DoctorRoleView';
@@ -13,102 +13,100 @@ interface RoleSwitcherSectionProps {
 }
 
 export const RoleSwitcherSection: React.FC<RoleSwitcherSectionProps> = ({ onTriggerSOS }) => {
-  const [activeRole, setActiveRole] = useState<UserRole | 'offline'>('patient');
+  const [activeRole, setActiveRole] = useState<UserRole>('patient');
 
   const roles = [
     {
       id: 'patient' as const,
-      title: 'Patient View',
-      subtitle: 'AI Triage & QR Health Pass',
+      title: 'Patient Terminal',
+      subtitle: 'AI Triage · ABHA QR Pass',
       icon: User,
-      badge: 'Interactive AI Triage',
-      color: 'bg-[#0052CC]',
-      activeBorder: 'border-[#0052CC]',
-      desc: 'Smart symptom triage, universal ABHA QR ID generator, and 15-minute emergency pharmacy.'
+      color: 'bg-[#0284C7]',
+      activeBorder: 'border-[#0284C7]',
+      activeText: 'text-[#0284C7]',
+      desc: 'Symptom triage, ABHA QR medical pass, pill reminders, and 15-minute express pharmacy.'
     },
     {
       id: 'doctor' as const,
-      title: 'Doctor View',
-      subtitle: '24/7 Tele-Triage & Rx',
+      title: 'Doctor Workstation',
+      subtitle: '24/7 Tele-Triage · E-Rx',
       icon: Stethoscope,
-      badge: 'Doctor-in-the-Loop',
-      color: 'bg-[#00B8D9]',
-      activeBorder: 'border-[#00B8D9]',
-      desc: 'AI clinical summary, 24/7 priority triage queue, and smart E-prescription with drug safety checks.'
+      color: 'bg-[#0D9488]',
+      activeBorder: 'border-[#0D9488]',
+      activeText: 'text-[#0D9488]',
+      desc: 'Priority triage queue, SOAP clinical summary, and signed digital prescriptions.'
     },
     {
       id: 'hospital' as const,
-      title: 'Hospital View',
-      subtitle: 'Bed Tracker & QR Scan',
+      title: 'Hospital Command',
+      subtitle: 'SOS Radar · Bed & QR Desk',
       icon: Building2,
-      badge: '< 0.2s QR Check-In',
-      color: 'bg-blue-700',
-      activeBorder: 'border-blue-700',
-      desc: 'Zero-paperwork QR admission scanner, real-time ICU bed tracker, and ABHA EHR vault sync.'
+      color: 'bg-[#0369A1]',
+      activeBorder: 'border-[#0369A1]',
+      activeText: 'text-[#0369A1]',
+      desc: 'Optical QR admission check-in, live ICU/ER bed tracker, and cashless TPA pre-authorization.'
     },
     {
       id: 'pharmacy' as const,
-      title: 'Pharmacy View',
-      subtitle: 'Hyperlocal 15-Min Dispatch',
+      title: 'Pharmacy Hub',
+      subtitle: '15-Min Cold-Chain Dispatch',
       icon: Truck,
-      badge: '15-Min Cold Chain',
-      color: 'bg-teal-600',
-      activeBorder: 'border-teal-600',
-      desc: 'Automated digital signature verification and live GPS temperature-monitored rider tracking.'
+      color: 'bg-[#0F766E]',
+      activeBorder: 'border-[#0F766E]',
+      activeText: 'text-[#0F766E]',
+      desc: 'Automated digital e-prescription verification and temperature-monitored express dispatch.'
     },
-    ];
+  ];
 
   return (
-    <section id="interactive-switcher" className="py-16 bg-slate-100/70 border-y border-slate-200 relative overflow-hidden">
+    <section id="interactive-switcher" className="py-16 bg-slate-100/80 border-y border-[#E2E8F0] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10">
-          <span className="bg-blue-50 text-[#0052CC] border border-blue-200 text-xs font-bold px-3.5 py-1.5 rounded-full uppercase tracking-wider inline-flex items-center gap-1.5 mb-3 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5 text-[#00B8D9]" /> Interactive Ecosystem Simulator
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
-            Experience HealPulse Across <span className="text-[#0052CC]">4 Connected Scenarios</span>
+        <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
+          <p className="text-xs font-bold text-[#0284C7] uppercase tracking-wider">
+            Interactive Ecosystem Simulator
+          </p>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">
+            Experience HealPulse Across <span className="text-[#0284C7]">4 Connected Terminals</span>
           </h2>
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-            Switch between Patient, Doctor, Hospital, and Pharmacy terminals below to test live AI triage, QR admissions, and real-time management.
+            Switch between Patient, Doctor, Hospital, and Pharmacy terminals below to test live AI triage, QR check-ins, e-prescriptions, and cloud-synced order dispatch.
           </p>
         </div>
 
-        {/* 6 Role Selector Bar */}
+        {/* 4 Role Selector Bar */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {roles.map(role => {
+          {roles.map((role) => {
             const Icon = role.icon;
             const isActive = activeRole === role.id;
 
             return (
               <button
                 key={role.id}
-                onClick={() => setActiveRole(role.id as any)}
-                className={`p-4 rounded-xl border text-left transition-all relative overflow-hidden group ${
+                onClick={() => setActiveRole(role.id)}
+                className={`p-4 rounded-2xl border text-left transition-all relative flex flex-col justify-between ${
                   isActive
-                    ? `bg-white ${role.activeBorder} border-2 shadow-lg ring-2 ring-blue-500/10`
-                    : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 shadow-sm'
+                    ? `bg-white ${role.activeBorder} border-2 shadow-lg`
+                    : 'bg-white border-[#E2E8F0] hover:border-slate-300 shadow-sm'
                 }`}
               >
-                <div className="flex justify-between items-start mb-3">
-                  <div className={`w-10 h-10 rounded-lg ${role.color} flex items-center justify-center text-white shadow-md`}>
-                    <Icon className="w-5 h-5" />
+                <div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className={`w-10 h-10 rounded-xl ${role.color} flex items-center justify-center text-white shadow-sm shrink-0`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-extrabold text-sm text-[#0F172A] truncate">{role.title}</h3>
+                      <p className="text-[11px] font-semibold text-slate-500 truncate">{role.subtitle}</p>
+                    </div>
                   </div>
-                  <span className={`text-[9px] font-bold px-2 py-0.5 rounded ${
-                    isActive ? 'bg-blue-100 text-[#0052CC]' : 'bg-slate-100 text-slate-600'
-                  }`}>
-                    {role.badge}
-                  </span>
+                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{role.desc}</p>
                 </div>
 
-                <h3 className="font-extrabold text-sm text-slate-900 mb-0.5">{role.title}</h3>
-                <p className="text-[11px] font-semibold text-slate-500 mb-2">{role.subtitle}</p>
-                <p className="text-[10px] text-slate-600 line-clamp-2 leading-tight">{role.desc}</p>
-
                 {isActive && (
-                  <div className="mt-3 flex items-center gap-1 text-[11px] text-[#0052CC] font-bold">
-                    <span>Active Terminal View</span>
+                  <div className={`mt-3 pt-2 border-t border-[#E2E8F0] flex items-center gap-1 text-xs ${role.activeText} font-bold`}>
+                    <span>Active Terminal</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </div>
                 )}
@@ -118,14 +116,13 @@ export const RoleSwitcherSection: React.FC<RoleSwitcherSectionProps> = ({ onTrig
         </div>
 
         {/* Active Role Content Container */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-2 sm:p-6 shadow-xl">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-2 sm:p-6 shadow-xl">
           <QuickTourTooltip role={activeRole} />
           {activeRole === 'patient' && <PatientRoleView onTriggerSOS={onTriggerSOS} />}
-          {activeRole === 'doctor' && <DoctorRoleView />}
+          {activeRole === 'doctor' && <DoctorRoleView onTriggerSOS={onTriggerSOS} />}
           {activeRole === 'hospital' && <HospitalRoleView />}
           {activeRole === 'pharmacy' && <PharmacyRoleView />}
-          
-                </div>
+        </div>
         <HealthNewsWidget />
       </div>
     </section>

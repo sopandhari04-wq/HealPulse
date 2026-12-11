@@ -151,21 +151,21 @@ export const PharmacyRoleView: React.FC = () => {
   };
 
   return (
-    <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl border border-slate-700/60 overflow-hidden shadow-2xl text-slate-100">
+    <div className="bg-[#0F172A] rounded-2xl border border-slate-800 overflow-hidden shadow-2xl text-slate-100">
       {/* Header Bar */}
-      <div className="bg-slate-800/80 px-6 py-4 border-b border-slate-700/60 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-slate-900 px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-400 font-bold">
+          <div className="w-10 h-10 rounded-xl bg-[#0D9488]/20 border border-[#0D9488]/40 flex items-center justify-center text-teal-400 font-bold">
             <Truck className="w-5 h-5" />
           </div>
           <div>
             <h3 className="font-semibold text-lg text-white flex items-center gap-2 flex-wrap">
               Hyperlocal Dispatch Terminal: HealPulse Express Hub #14
-              <span className="bg-cyan-500/20 text-cyan-300 text-xs px-2.5 py-0.5 rounded-full font-medium border border-cyan-500/30">
+              <span className="bg-teal-500/15 text-teal-300 text-xs px-2.5 py-0.5 rounded-full font-medium border border-teal-500/30">
                 Cold-Chain Certified
               </span>
               {authReady && uid ? (
-                <span className="bg-emerald-500/20 text-emerald-300 text-[11px] px-2.5 py-0.5 rounded-full font-semibold border border-emerald-500/30 inline-flex items-center gap-1">
+                <span className="bg-emerald-500/15 text-emerald-300 text-[11px] px-2.5 py-0.5 rounded-full font-semibold border border-emerald-500/30 inline-flex items-center gap-1">
                   <Cloud className="w-3 h-3" /> Live Firestore Queue
                 </span>
               ) : (
@@ -177,17 +177,17 @@ export const PharmacyRoleView: React.FC = () => {
                 </button>
               )}
             </h3>
-            <p className="text-xs text-slate-400">Target ETA: &lt; 15 Mins • Cold-Chain Storage (-4°C to 8°C Monitored)</p>
+            <p className="text-xs text-slate-400">Target ETA: &lt; 15 Mins · Cold-Chain Storage (-4°C to 8°C Monitored)</p>
           </div>
         </div>
 
         {/* Sub-tabs */}
-        <div className="flex bg-slate-950/60 p-1 rounded-xl border border-slate-800">
+        <div className="flex bg-slate-950/70 p-1 rounded-xl border border-slate-800">
           <button
             onClick={() => setActiveSubTab('dispatch')}
             className={`px-4 py-2 rounded-lg text-xs font-medium transition-all flex items-center gap-2 ${
               activeSubTab === 'dispatch'
-                ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-600/30 font-semibold'
+                ? 'bg-[#0284C7] text-white shadow-lg shadow-[#0284C7]/25 font-semibold'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -197,7 +197,7 @@ export const PharmacyRoleView: React.FC = () => {
             onClick={() => setActiveSubTab('orders')}
             className={`px-4 py-2 rounded-lg text-xs font-medium transition-all flex items-center gap-2 ${
               activeSubTab === 'orders'
-                ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-600/30 font-semibold'
+                ? 'bg-[#0D9488] text-white shadow-lg shadow-[#0D9488]/25 font-semibold'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -304,16 +304,16 @@ export const PharmacyRoleView: React.FC = () => {
                     <strong>Items:</strong> {ord.items.join(', ')}
                   </div>
 
-                  <div className="flex justify-between items-center pt-2 border-t border-slate-800 text-xs">
+                  <div className="flex justify-between items-center pt-2 border-t border-slate-800 text-xs tabular-nums">
                     <span className="text-slate-400 font-medium">ETA: {ord.etaMinutes} mins</span>
                     {ord.status === 'Delivered' ? (
-                      <span className="inline-flex items-center gap-1 text-emerald-400 font-bold text-xs">
+                      <span className="inline-flex items-center gap-1 text-teal-400 font-bold text-xs">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Completed
                       </span>
                     ) : (
                       <button
                         onClick={() => handleAdvanceOrderStatus(ord.id)}
-                        className="bg-cyan-600 hover:bg-cyan-500 text-white font-semibold px-3 py-1 rounded text-xs"
+                        className="bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold px-3 py-1 rounded text-xs transition-colors"
                       >
                         Advance Status
                       </button>

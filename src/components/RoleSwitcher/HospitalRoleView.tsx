@@ -240,12 +240,12 @@ export const HospitalRoleView: React.FC = () => {
   };
 
   return (
-    <div className="bg-slate-900 rounded-2xl border border-slate-700/80 overflow-hidden shadow-2xl text-slate-100">
+    <div className="bg-[#0F172A] rounded-2xl border border-slate-800 overflow-hidden shadow-2xl text-slate-100">
       
       {/* PORTAL TOP HEADER BAR */}
-      <div className="bg-slate-800/90 px-4 sm:px-6 py-4 border-b border-slate-700 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-slate-900 px-4 sm:px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#0284C7] flex items-center justify-center text-white shadow-md shrink-0">
             <Building2 className="w-6 h-6" />
           </div>
           <div>
@@ -277,38 +277,38 @@ export const HospitalRoleView: React.FC = () => {
         </div>
 
         {/* MODULE NAVIGATION TABS */}
-        <div className="flex bg-slate-950/80 p-1 rounded-xl border border-slate-700/80 flex-wrap gap-1">
+        <div className="flex bg-slate-950/80 p-1 rounded-xl border border-slate-800 flex-wrap gap-1">
           <button
             onClick={() => setActiveModule('sos_radar')}
             className={`px-3.5 py-2 rounded-lg text-xs font-extrabold transition-all flex items-center gap-2 ${
               activeModule === 'sos_radar'
-                ? 'bg-[#FF5630] text-white shadow-lg shadow-red-600/30'
+                ? 'bg-[#E11D48] text-white shadow-lg shadow-[#E11D48]/30'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            <Radio className="w-4 h-4 text-white animate-pulse" /> Live SOS Radar Panel
+            <Radio className="w-4 h-4 text-white" /> Live SOS Radar Panel
           </button>
 
           <button
             onClick={() => setActiveModule('qr_scanner')}
             className={`px-3.5 py-2 rounded-lg text-xs font-extrabold transition-all flex items-center gap-2 ${
               activeModule === 'qr_scanner'
-                ? 'bg-[#00B8D9] text-slate-950 shadow-lg shadow-cyan-500/30'
+                ? 'bg-[#0D9488] text-white shadow-lg shadow-[#0D9488]/30'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            <QrCode className="w-4 h-4" /> QR Code Scanner & EHR
+            <QrCode className="w-4 h-4" /> QR Code Scanner &amp; EHR
           </button>
 
           <button
             onClick={() => setActiveModule('bed_admission')}
             className={`px-3.5 py-2 rounded-lg text-xs font-extrabold transition-all flex items-center gap-2 ${
               activeModule === 'bed_admission'
-                ? 'bg-[#0052CC] text-white shadow-lg shadow-blue-600/30'
+                ? 'bg-[#0284C7] text-white shadow-lg shadow-[#0284C7]/30'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            <BedDouble className="w-4 h-4" /> Bed Tracker & Admission
+            <BedDouble className="w-4 h-4" /> Bed Tracker &amp; Admission
           </button>
         </div>
       </div>
@@ -322,13 +322,13 @@ export const HospitalRoleView: React.FC = () => {
           <div className="space-y-6">
             
             {/* Live ETA Banner Header */}
-            <div className="bg-slate-950 p-4 rounded-2xl border-2 border-[#FF5630]/60 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+            <div className="bg-slate-950 p-4 rounded-2xl border-2 border-[#E11D48]/60 flex flex-wrap items-center justify-between gap-4 shadow-xl">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#FF5630] flex items-center justify-center text-white shadow-lg shadow-red-500/40 animate-pulse">
+                <div className="w-12 h-12 rounded-2xl bg-[#E11D48] flex items-center justify-center text-white shadow-lg shadow-red-500/40 animate-pulse">
                   <Truck className="w-7 h-7" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-black text-[#FF5630] uppercase tracking-wider block">
+                  <span className="text-[10px] font-black text-[#E11D48] uppercase tracking-wider block">
                     LIVE DISPATCH RADAR TELEMETRY
                   </span>
                   <h4 className="text-lg font-black text-white flex items-center gap-2">
@@ -359,7 +359,7 @@ export const HospitalRoleView: React.FC = () => {
               <div className="lg:col-span-7 bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4 relative overflow-hidden">
                 <div className="flex justify-between items-center border-b border-slate-800 pb-2.5">
                   <span className="font-extrabold text-xs text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-[#00B8D9]" /> Live GPS Map Simulation
+                    <MapPin className="w-4 h-4 text-[#0D9488]" /> Live GPS Map Simulation
                   </span>
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
@@ -392,17 +392,17 @@ export const HospitalRoleView: React.FC = () => {
 
                   {/* Moving Ambulance Marker */}
                   <div className="absolute top-1/4 left-1/4 z-10 flex flex-col items-center animate-bounce">
-                    <div className="w-8 h-8 rounded-full bg-[#FF5630] border-2 border-white flex items-center justify-center text-white shadow-lg shadow-red-500/80">
+                    <div className="w-8 h-8 rounded-full bg-[#E11D48] border-2 border-white flex items-center justify-center text-white shadow-lg shadow-red-500/80">
                       <Truck className="w-4 h-4" />
                     </div>
-                    <span className="bg-[#FF5630] text-white font-black text-[9px] px-2 py-0.5 rounded mt-1 shadow-md">
+                    <span className="bg-[#E11D48] text-white font-black text-[9px] px-2 py-0.5 rounded mt-1 shadow-md">
                       #KA-01-E-1234 (6m)
                     </span>
                   </div>
 
                   {/* Route Connecting Line */}
                   <svg className="absolute inset-0 w-full h-full pointer-events-none">
-                    <line x1="28%" y1="28%" x2="50%" y2="50%" stroke="#FF5630" strokeWidth="3" strokeDasharray="6 4" />
+                    <line x1="28%" y1="28%" x2="50%" y2="50%" stroke="#E11D48" strokeWidth="3" strokeDasharray="6 4" />
                   </svg>
                 </div>
 
@@ -417,7 +417,7 @@ export const HospitalRoleView: React.FC = () => {
                 
                 <div className="flex justify-between items-center border-b border-slate-800 pb-2.5">
                   <span className="font-extrabold text-xs text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                    <HeartPulse className="w-4 h-4 text-[#FF5630]" /> Live In-Transit Telemetry
+                    <HeartPulse className="w-4 h-4 text-[#E11D48]" /> Live In-Transit Telemetry
                   </span>
                   <span className="text-[10px] bg-red-500/20 text-red-300 border border-red-500/30 px-2 py-0.5 rounded font-bold">
                     CRITICAL ACS
@@ -426,7 +426,7 @@ export const HospitalRoleView: React.FC = () => {
 
                 {/* AI Triage Summary Box */}
                 <div className="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
-                  <span className="text-[10px] text-[#00B8D9] font-bold uppercase tracking-wider block">
+                  <span className="text-[10px] text-[#0D9488] font-bold uppercase tracking-wider block">
                     AI Triage Pre-Arrival Summary
                   </span>
                   <h5 className="font-extrabold text-sm text-white">
@@ -446,7 +446,7 @@ export const HospitalRoleView: React.FC = () => {
                   <div className="grid grid-cols-2 gap-2 text-center text-xs">
                     <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
                       <span className="text-[10px] text-slate-400 block">SpO2 Level</span>
-                      <strong className="text-lg font-black text-[#FF5630] animate-pulse">91%</strong>
+                      <strong className="text-lg font-black text-[#E11D48] animate-pulse">91%</strong>
                       <span className="text-[9px] text-slate-400 block mt-0.5">(O2 Therapy On)</span>
                     </div>
 
@@ -472,7 +472,7 @@ export const HospitalRoleView: React.FC = () => {
                 {/* One-Click ER Pre-Reserve Shortcut */}
                 <button
                   onClick={() => handleInstantAdmission('ICU Bed 03', 'ICU')}
-                  className="w-full bg-[#FF5630] hover:bg-red-600 text-white font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-red-600/30 uppercase tracking-wide"
+                  className="w-full bg-[#E11D48] hover:bg-red-600 text-white font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-red-600/30 uppercase tracking-wide"
                 >
                   <ShieldAlert className="w-4 h-4" /> Pre-Reserve ICU Trauma Bed #03 Now
                 </button>
@@ -496,9 +496,9 @@ export const HospitalRoleView: React.FC = () => {
               <div>
                 <div className="flex justify-between items-center border-b border-slate-800 pb-2.5 mb-3">
                   <span className="font-extrabold text-xs text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                    <Camera className="w-4 h-4 text-[#00B8D9]" /> Camera Viewport Scanner
+                    <Camera className="w-4 h-4 text-[#0D9488]" /> Camera Viewport Scanner
                   </span>
-                  <span className="text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 rounded font-bold">
+                  <span className="text-[10px] bg-[#0D9488]/20 text-teal-300 border border-[#0D9488]/30 px-2 py-0.5 rounded font-bold">
                     1080p Optical Sensor
                   </span>
                 </div>
@@ -506,16 +506,16 @@ export const HospitalRoleView: React.FC = () => {
                 {/* Simulated Camera Viewport Frame */}
                 <div className="h-64 bg-slate-900 rounded-xl border-2 border-slate-700 relative overflow-hidden flex flex-col items-center justify-center p-4">
                   {/* Viewfinder Target Frame */}
-                  <div className="w-44 h-44 border-2 border-cyan-400 rounded-2xl relative flex items-center justify-center shadow-2xl">
-                    <div className="absolute -top-2 -left-2 w-5 h-5 border-t-4 border-l-4 border-cyan-400"></div>
-                    <div className="absolute -top-2 -right-2 w-5 h-5 border-t-4 border-r-4 border-cyan-400"></div>
-                    <div className="absolute -bottom-2 -left-2 w-5 h-5 border-b-4 border-l-4 border-cyan-400"></div>
-                    <div className="absolute -bottom-2 -right-2 w-5 h-5 border-b-4 border-r-4 border-cyan-400"></div>
+                  <div className="w-44 h-44 border-2 border-[#0D9488] rounded-2xl relative flex items-center justify-center shadow-2xl">
+                    <div className="absolute -top-2 -left-2 w-5 h-5 border-t-4 border-l-4 border-[#0D9488]"></div>
+                    <div className="absolute -top-2 -right-2 w-5 h-5 border-t-4 border-r-4 border-[#0D9488]"></div>
+                    <div className="absolute -bottom-2 -left-2 w-5 h-5 border-b-4 border-l-4 border-[#0D9488]"></div>
+                    <div className="absolute -bottom-2 -right-2 w-5 h-5 border-b-4 border-r-4 border-[#0D9488]"></div>
 
                     {/* Animated Scanning Laser Line */}
-                    <div className={`absolute left-0 right-0 h-1 bg-cyan-400 shadow-[0_0_15px_#00B8D9] ${isScanning ? 'animate-bounce' : 'animate-pulse'}`}></div>
+                    <div className={`absolute left-0 right-0 h-1 bg-[#0D9488] shadow-[0_0_15px_#0D9488] ${isScanning ? 'animate-bounce' : 'animate-pulse'}`}></div>
 
-                    <QrCode className="w-20 h-20 text-cyan-400/40" />
+                    <QrCode className="w-20 h-20 text-[#0D9488]/50" />
                   </div>
 
                   <p className="text-[11px] text-slate-400 mt-3 font-mono">
@@ -529,11 +529,11 @@ export const HospitalRoleView: React.FC = () => {
                 <button
                   onClick={handleSimulateQRScan}
                   disabled={isScanning}
-                  className="w-full bg-[#00B8D9] hover:bg-cyan-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/30 transition-all disabled:opacity-50"
+                  className="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#0D9488]/25 transition-all disabled:opacity-50 whitespace-nowrap"
                 >
                   {isScanning ? (
                     <>
-                      <RefreshCw className="w-4 h-4 animate-spin text-slate-950" /> Decrypting Patient EHR Matrix...
+                      <RefreshCw className="w-4 h-4 animate-spin text-white" /> Decrypting Patient EHR Matrix...
                     </>
                   ) : (
                     <>
@@ -572,7 +572,7 @@ export const HospitalRoleView: React.FC = () => {
                         </span>
                       </div>
                       <p className="text-xs text-slate-400 mt-1">
-                        ABHA Health ID: <strong className="text-[#00B8D9] font-mono">91-4832-1092-4810</strong>
+                        ABHA Health ID: <strong className="text-[#0D9488] font-mono">91-4832-1092-4810</strong>
                       </p>
                       
                       {/* Insurance Policy Display */}
@@ -596,7 +596,7 @@ export const HospitalRoleView: React.FC = () => {
                     
                     {/* Emergency Contacts */}
                     <div className="bg-slate-900 p-3.5 rounded-xl border border-slate-800 space-y-2">
-                      <span className="text-[10px] text-[#00B8D9] font-bold uppercase tracking-wider block flex items-center gap-1">
+                      <span className="text-[10px] text-[#0D9488] font-bold uppercase tracking-wider block flex items-center gap-1">
                         <PhoneCall className="w-3.5 h-3.5" /> Emergency Contacts
                       </span>
                       <div className="space-y-1 text-[11px]">
@@ -615,7 +615,7 @@ export const HospitalRoleView: React.FC = () => {
 
                     {/* Allergy Warnings */}
                     <div className="bg-slate-900 p-3.5 rounded-xl border border-red-500/40 bg-red-500/5 space-y-2">
-                      <span className="text-[10px] text-[#FF5630] font-bold uppercase tracking-wider block flex items-center gap-1">
+                      <span className="text-[10px] text-[#E11D48] font-bold uppercase tracking-wider block flex items-center gap-1">
                         <AlertTriangle className="w-3.5 h-3.5" /> Allergy Warnings
                       </span>
                       <div className="space-y-1.5 text-[11px]">
@@ -674,7 +674,7 @@ export const HospitalRoleView: React.FC = () => {
                   <div className="space-y-2">
                     <button
                       onClick={() => handleInstantAdmission('ICU Bed 04', 'ICU')}
-                      className="w-full bg-[#0052CC] hover:bg-blue-700 text-white font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 uppercase"
+                      className="w-full bg-[#0284C7] hover:bg-blue-700 text-white font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 uppercase"
                     >
                       <CheckCircle2 className="w-4 h-4" /> Push to TPA & Admit Fast-Track
                     </button>
@@ -738,9 +738,9 @@ export const HospitalRoleView: React.FC = () => {
                   <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-wider block">
                     GENERAL WARD AVAILABLE
                   </span>
-                  <span className="text-2xl font-black text-cyan-300">{generalAvailable} Beds</span>
+                  <span className="text-2xl font-black text-sky-400 tabular-nums">{generalAvailable} Beds</span>
                 </div>
-                <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                <div className="w-10 h-10 rounded-xl bg-[#0284C7]/20 border border-[#0284C7]/30 flex items-center justify-center text-sky-400">
                   <Building2 className="w-5 h-5" />
                 </div>
               </div>
@@ -753,7 +753,7 @@ export const HospitalRoleView: React.FC = () => {
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
                 <div>
                   <h4 className="font-extrabold text-sm text-white uppercase tracking-wider flex items-center gap-2">
-                    <BedDouble className="w-4 h-4 text-[#00B8D9]" /> Hospital Bed Grid & One-Click Admission
+                    <BedDouble className="w-4 h-4 text-[#0D9488]" /> Hospital Bed Grid & One-Click Admission
                   </h4>
                   <p className="text-xs text-slate-400 mt-0.5">
                     Real-time bed occupancy telemetry integrated with ABHA insurance pre-authorization.
@@ -768,7 +768,7 @@ export const HospitalRoleView: React.FC = () => {
                       onClick={() => setAdmissionDepartmentFilter(dept)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                         admissionDepartmentFilter === dept
-                          ? 'bg-[#0052CC] border-blue-400 text-white shadow-md'
+                          ? 'bg-[#0284C7] border-blue-400 text-white shadow-md'
                           : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
                       }`}
                     >
@@ -802,7 +802,7 @@ export const HospitalRoleView: React.FC = () => {
                               {bed.department}
                             </span>
                             <span className={`text-[10px] font-black px-2.5 py-0.5 rounded uppercase ${
-                              bed.status === 'occupied' ? 'bg-[#FF5630] text-white' :
+                              bed.status === 'occupied' ? 'bg-[#E11D48] text-white' :
                               bed.status === 'reserved' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-600 text-white'
                             }`}>
                               {bed.status}

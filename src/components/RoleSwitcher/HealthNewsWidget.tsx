@@ -37,22 +37,22 @@ export const HealthNewsWidget: React.FC = () => {
   if (articles.length === 0) return null;
 
   return (
-    <div className="bg-slate-900 rounded-2xl border border-slate-800 p-5 mt-6 shadow-xl">
+    <div className="bg-[#0F172A] rounded-2xl border border-slate-800 p-5 mt-6 shadow-xl">
       <div className="flex items-center gap-2 mb-4">
-        <div className="p-1.5 bg-[#0052CC]/20 rounded-lg text-[#0052CC]">
+        <div className="p-1.5 bg-[#0284C7]/20 rounded-lg text-sky-400">
           <Newspaper className="w-5 h-5" />
         </div>
-        <h3 className="text-white font-bold text-sm">Latest Health & Safety Updates</h3>
-        <span className="ml-auto text-[9px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-bold tracking-wider">
-          GROUNDED WITH GOOGLE SEARCH
+        <h3 className="text-white font-bold text-sm">Latest Health &amp; Safety Updates</h3>
+        <span className="ml-auto text-[10px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded font-semibold tracking-wide">
+          Google Search Grounded
         </span>
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {articles.slice(0, 3).map((article, index) => (
-          <div key={index} className="bg-slate-950/50 p-3.5 rounded-xl border border-slate-800/50 hover:border-slate-700 transition-colors">
-            <h4 className="text-sm font-bold text-slate-200 mb-1.5 flex items-start gap-1.5">
-              <Info className="w-3.5 h-3.5 text-[#00B8D9] mt-0.5 shrink-0" />
+          <div key={index} className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 hover:border-slate-700 transition-colors">
+            <h4 className="text-sm font-bold text-slate-100 mb-1.5 flex items-start gap-1.5">
+              <Info className="w-3.5 h-3.5 text-[#0D9488] mt-0.5 shrink-0" />
               <span className="line-clamp-2">{article.title}</span>
             </h4>
             <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">

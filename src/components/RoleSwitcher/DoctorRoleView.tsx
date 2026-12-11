@@ -351,15 +351,14 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
               <h3 className="font-extrabold text-base sm:text-lg text-white">
                 Doctor Admin Portal: Dr. Aniruddh K.
               </h3>
-              <span className="bg-[#0284C7]/20 text-[#0284C7] border border-[#0284C7]/40 text-xs px-2.5 py-0.5 rounded-full font-bold">
-                Chief Emergency Physician • Reg #MC-88401
+              <span className="bg-sky-500/20 text-sky-300 border border-sky-400/30 text-xs px-2.5 py-0.5 rounded-full font-semibold">
+                Chief Emergency Physician · Reg #MC-88401
               </span>
             </div>
             <p className="text-xs text-slate-300 flex items-center gap-2 mt-0.5">
               <span>24/7 Teleconsultation Sync</span>
-              <span>•</span>
-              <span className="text-[#0D9488] font-semibold flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#0D9488] animate-pulse"></span>
+              <span aria-hidden="true">·</span>
+              <span className="text-teal-400 font-semibold">
                 Doctor-in-the-Loop Active
               </span>
             </p>
@@ -440,15 +439,15 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
                   {/* Urgency Badge Header */}
                   <div className="flex items-center justify-between mb-2">
                     <span
-                      className={`text-[11px] font-black px-2.5 py-0.5 rounded-md uppercase tracking-wide flex items-center gap-1 ${
+                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-md uppercase tracking-wide flex items-center gap-1 ${
                         isRed
-                          ? 'bg-[#FF5630] text-slate-900 shadow-sm animate-pulse'
-                          : 'bg-emerald-600 text-slate-900 font-bold'
+                          ? 'bg-[#E11D48] text-white shadow-sm'
+                          : 'bg-[#0D9488] text-white'
                       }`}
                     >
-                      {isRed ? '[URGENT - RED]' : '[NORMAL - GREEN]'}
+                      {isRed ? 'URGENT · RED' : 'ROUTINE · GREEN'}
                     </span>
-                    <span className="text-[11px] text-slate-500 font-mono font-semibold">
+                    <span className="text-[11px] text-slate-500 font-mono tabular-nums font-semibold">
                       {item.timeInQueue}
                     </span>
                   </div>
@@ -463,7 +462,7 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
                     {item.symptoms.map((sym, idx) => (
                       <span
                         key={idx}
-                        className="bg-slate-50 border border-slate-200 text-slate-600 text-[10px] px-2 py-0.5 rounded font-medium"
+                        className="bg-slate-50 border border-slate-200 text-slate-700 text-[10px] px-2 py-0.5 rounded font-medium"
                       >
                         {sym}
                       </span>
@@ -471,29 +470,29 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
                   </div>
 
                   {/* Quick Vitals Snapshot */}
-                  <div className="text-[10px] text-slate-500 flex items-center gap-3 pt-1 border-t border-slate-200/80 mb-2">
-                    <span>SpO2: <strong className={item.vitals.spO2 < 93 ? 'text-[#FF5630]' : 'text-[#0D9488]'}>{item.vitals.spO2}%</strong></span>
-                    <span>BP: <strong className="text-slate-200">{item.vitals.bp}</strong></span>
-                    <span>HR: <strong className="text-amber-600">{item.vitals.heartRate} bpm</strong></span>
+                  <div className="text-[11px] text-slate-600 tabular-nums flex items-center gap-3 pt-1.5 border-t border-slate-200/80 mb-2">
+                    <span>SpO2: <strong className={item.vitals.spO2 < 93 ? 'text-[#E11D48]' : 'text-[#0D9488]'}>{item.vitals.spO2}%</strong></span>
+                    <span>BP: <strong className="text-slate-900">{item.vitals.bp}</strong></span>
+                    <span>HR: <strong className="text-amber-700">{item.vitals.heartRate} bpm</strong></span>
                   </div>
 
                   {/* Status Toggle Quick Actions */}
-                  <div className="flex items-center gap-1 mt-3 bg-slate-50/50 p-1 rounded-lg border border-slate-200/60">
+                  <div className="flex items-center gap-1 mt-3 bg-slate-100 p-1 rounded-lg border border-slate-200">
                     <button 
                       onClick={(e) => { e.stopPropagation(); handleUpdateStatus(item.id, 'Upcoming'); }}
-                      className={`flex-1 py-1 px-1.5 rounded text-[9px] font-bold uppercase tracking-wider transition-all ${item.status === 'Upcoming' ? 'bg-slate-200 text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-600 hover:bg-white'}`}
+                      className={`flex-1 py-1 px-1.5 rounded text-[10px] font-bold uppercase tracking-wider transition-all ${item.status === 'Upcoming' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white'}`}
                     >
                       Upcoming
                     </button>
                     <button 
                       onClick={(e) => { e.stopPropagation(); handleUpdateStatus(item.id, 'In Progress'); }}
-                      className={`flex-1 py-1 px-1.5 rounded text-[9px] font-bold uppercase tracking-wider transition-all ${item.status === 'In Progress' ? 'bg-[#0D9488] text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-600 hover:bg-white'}`}
+                      className={`flex-1 py-1 px-1.5 rounded text-[10px] font-bold uppercase tracking-wider transition-all ${item.status === 'In Progress' ? 'bg-[#0284C7] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white'}`}
                     >
                       Active
                     </button>
                     <button 
                       onClick={(e) => { e.stopPropagation(); handleUpdateStatus(item.id, 'Completed'); }}
-                      className={`flex-1 py-1 px-1.5 rounded text-[9px] font-bold uppercase tracking-wider transition-all ${item.status === 'Completed' ? 'bg-emerald-600 text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-600 hover:bg-white'}`}
+                      className={`flex-1 py-1 px-1.5 rounded text-[10px] font-bold uppercase tracking-wider transition-all ${item.status === 'Completed' ? 'bg-[#0D9488] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white'}`}
                     >
                       Done
                     </button>
@@ -509,20 +508,20 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
         <div className="lg:col-span-8 space-y-5">
           
           {/* DISCLAIMER BANNER */}
-          <div className="bg-amber-500/10 border-2 border-amber-500/40 p-3.5 rounded-2xl flex items-center justify-between gap-3 text-amber-200 text-xs shadow-sm">
+          <div className="bg-amber-50 border border-amber-300 p-3.5 rounded-2xl flex items-center justify-between gap-3 text-amber-950 text-xs shadow-sm">
             <div className="flex items-center gap-2.5">
-              <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 animate-bounce" />
+              <ShieldAlert className="w-5 h-5 text-amber-700 shrink-0" />
               <div>
-                <span className="font-extrabold uppercase tracking-wider block text-amber-700 text-[11px]">
-                  AI TRIAGE ASSISTANT SUMMARY - DOCTOR SIGN-OFF REQUIRED
+                <span className="font-extrabold uppercase tracking-wider block text-amber-900 text-[11px]">
+                  AI Triage Summary — Physician Sign-Off Required
                 </span>
-                <p className="text-[11px] text-amber-100/90 leading-tight">
+                <p className="text-[11px] text-amber-800 leading-tight mt-0.5">
                   Clinical AI recommendations are diagnostic aids. The attending physician must independently review vitals and issue formal authorization.
                 </p>
               </div>
             </div>
-            <span className="bg-amber-500/20 text-amber-700 border border-amber-500/30 text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0">
-              Protocol #NABH-2026
+            <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0">
+              Protocol NABH-2026
             </span>
           </div>
 
@@ -537,7 +536,7 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
                     {selectedPatient.patientName}
                   </h3>
                   <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded ${
-                    selectedPatient.severity === 'RED' ? 'bg-[#FF5630] text-slate-900' : 'bg-emerald-600 text-slate-900'
+                    selectedPatient.severity === 'RED' ? 'bg-[#E11D48] text-white' : 'bg-[#0D9488] text-white'
                   }`}>
                     {selectedPatient.severity === 'RED' ? 'RED CRITICAL' : 'GREEN ROUTINE'}
                   </span>
@@ -638,8 +637,8 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
                 onClick={() => setDecisionMode('prescription')}
                 className={`p-3.5 rounded-xl border font-bold text-xs flex items-center justify-center gap-2 transition-all ${
                   decisionMode === 'prescription'
-                    ? 'bg-[#0052CC] border-blue-400 text-slate-900 shadow-lg ring-2 ring-blue-500/20'
-                    : 'bg-white border-slate-200 text-slate-500 hover:text-slate-900'
+                    ? 'bg-[#0284C7] border-[#0284C7] text-white shadow-lg ring-2 ring-sky-500/20'
+                    : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <FileText className="w-4 h-4" /> Option A: Sign-Off & Prescribe
@@ -649,8 +648,8 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
                 onClick={() => setDecisionMode('escalate')}
                 className={`p-3.5 rounded-xl border font-bold text-xs flex items-center justify-center gap-2 transition-all ${
                   decisionMode === 'escalate'
-                    ? 'bg-[#FF5630] border-red-400 text-slate-900 shadow-lg ring-2 ring-red-500/20 animate-pulse'
-                    : 'bg-white border-slate-200 text-slate-500 hover:text-slate-900'
+                    ? 'bg-[#E11D48] border-[#E11D48] text-white shadow-lg ring-2 ring-rose-500/20'
+                    : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <ShieldAlert className="w-4 h-4" /> Option B: Escalate to Emergency Referral
@@ -672,9 +671,9 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
                     <div key={index} className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center">
                       <div>
                         <span className="font-bold text-slate-900">{drug.name}</span>
-                        <span className="text-slate-500 ml-2">({drug.dosage} • {drug.frequency} • {drug.duration})</span>
+                        <span className="text-slate-500 ml-2">({drug.dosage} · {drug.frequency} · {drug.duration})</span>
                       </div>
-                      <button onClick={() => handleRemoveDrug(index)} className="text-[#FF5630] hover:text-red-400 p-1">
+                      <button onClick={() => handleRemoveDrug(index)} aria-label="Remove drug" className="text-[#E11D48] hover:text-[#BE123C] p-1">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -688,21 +687,21 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
                     placeholder="Medicine Name (e.g. Paracetamol)..."
                     value={newDrugName}
                     onChange={(e) => setNewDrugName(e.target.value)}
-                    className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-[#0052CC]"
+                    className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-[#0284C7]"
                   />
                   <input
                     type="text"
                     placeholder="Dosage (500mg)"
                     value={newDosage}
                     onChange={(e) => setNewDosage(e.target.value)}
-                    className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-[#0052CC]"
+                    className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-[#0284C7]"
                   />
                   <input
                     type="text"
                     placeholder="Duration (5 days)"
                     value={newDuration}
                     onChange={(e) => setNewDuration(e.target.value)}
-                    className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-[#0052CC]"
+                    className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-[#0284C7]"
                   />
                   <button
                     onClick={handleAddDrug}
@@ -712,36 +711,36 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
                   </button>
                 </div>
 
-                {/* PHARMACY ROUTING TOGGLE (Requirement #4) */}
-                <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                {/* PHARMACY ROUTING TOGGLE */}
+                <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
                   <label className="flex items-center gap-2.5 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={routeToPharmacy}
                       onChange={(e) => setRouteToPharmacy(e.target.checked)}
-                      className="w-4 h-4 accent-[#0052CC] rounded border-slate-200 focus:ring-0 cursor-pointer"
+                      className="w-4 h-4 accent-[#0284C7] rounded border-slate-300 focus:ring-0 cursor-pointer"
                     />
-                    <span className="font-extrabold text-slate-900 text-xs flex items-center gap-1.5">
+                    <span className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
                       <Truck className="w-4 h-4 text-[#0D9488]" />
                       Route prescription to nearest local partner pharmacy for 15-min delivery
                     </span>
                   </label>
-                  <span className="text-[10px] text-[#0D9488] font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30 shrink-0">
+                  <span className="text-[11px] text-[#0D9488] font-bold bg-teal-50 px-2.5 py-0.5 rounded border border-teal-200 shrink-0">
                     Apollo Dark Hub (1.2 km)
                   </span>
                 </div>
 
                 {/* Digital Signature & Submission Button */}
                 <div className="pt-2 flex flex-wrap justify-between items-center gap-3">
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-[11px] text-slate-600">
                     <span>Digital Signature: </span>
-                    <strong className="text-slate-200 font-mono">Dr. Aniruddh K. (#MC-88401 • Hash DS-88401-SIG)</strong>
+                    <strong className="text-slate-900 font-mono">Dr. Aniruddh K. (#MC-88401 · Hash DS-88401-SIG)</strong>
                   </div>
 
                   <button
                     onClick={handleIssuePrescription}
                     disabled={isIssuingRx || prescribedDrugs.length === 0}
-                    className="bg-gradient-to-r from-[#0052CC] to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-extrabold px-5 py-3 rounded-xl text-xs flex items-center gap-2 shadow-xl shadow-blue-500/20 transform hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50"
+                    className="bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold px-5 py-3 rounded-xl text-xs flex items-center gap-2 shadow-lg shadow-[#0284C7]/20 transition-all disabled:opacity-50"
                   >
                     <Send className="w-4 h-4" /> {isIssuingRx ? 'Signing & Syncing...' : 'Sign-Off & Prescribe'}
                   </button>
@@ -787,13 +786,13 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
 
             {/* OPTION B: EMERGENCY REFERRAL & SOS */}
             {decisionMode === 'escalate' && (
-              <div className="bg-white p-4 rounded-xl border border-red-500/30 space-y-4 text-xs">
+              <div className="bg-white p-4 rounded-xl border border-rose-200 space-y-4 text-xs">
                 
                 <div className="flex justify-between items-center">
-                  <span className="font-bold text-[#FF5630] text-xs flex items-center gap-1.5">
-                    <ShieldAlert className="w-4 h-4" /> Emergency Referral & Immediate Bed Reservation
+                  <span className="font-bold text-[#E11D48] text-xs flex items-center gap-1.5">
+                    <ShieldAlert className="w-4 h-4" /> Emergency Referral &amp; Immediate Bed Reservation
                   </span>
-                  <span className="text-[10px] bg-red-500/20 text-red-300 px-2 py-0.5 rounded font-bold">
+                  <span className="text-[10px] bg-rose-50 text-[#E11D48] border border-rose-200 px-2.5 py-0.5 rounded font-bold">
                     Gold-Hour Protocol
                   </span>
                 </div>
@@ -801,45 +800,45 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
                 {/* Nearby Available ER Beds Table/List */}
                 <div className="space-y-2">
                   <span className="text-[10px] text-slate-500 uppercase font-bold block">
-                    Nearby Partner Hospitals & Live Bed Slots:
+                    Nearby Partner Hospitals &amp; Live Bed Slots:
                   </span>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                    <div className="bg-slate-50 p-3 rounded-lg border border-emerald-500/30 space-y-1">
+                    <div className="bg-slate-50 p-3 rounded-lg border border-teal-200 space-y-1">
                       <div className="font-bold text-slate-900 flex items-center justify-between">
                         <span>AIIMS Hospital ER</span>
-                        <span className="text-[10px] text-[#0D9488] font-bold">1.8 km</span>
+                        <span className="text-[10px] text-[#0D9488] font-bold tabular-nums">1.8 km</span>
                       </div>
-                      <p className="text-[11px] text-slate-500">Bed #03 (ICU Trauma Bay) • Reserved</p>
+                      <p className="text-[11px] text-slate-600">Bed #03 (ICU Trauma Bay) · Reserved</p>
                     </div>
 
                     <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1">
                       <div className="font-bold text-slate-900 flex items-center justify-between">
                         <span>Max Care Super Specialty</span>
-                        <span className="text-[10px] text-slate-500 font-bold">2.4 km</span>
+                        <span className="text-[10px] text-slate-600 font-bold tabular-nums">2.4 km</span>
                       </div>
-                      <p className="text-[11px] text-slate-500">Cardiac ICU Bed #02 • Available</p>
+                      <p className="text-[11px] text-slate-600">Cardiac ICU Bed #02 · Available</p>
                     </div>
 
                     <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1">
                       <div className="font-bold text-slate-900 flex items-center justify-between">
                         <span>Fortis Emergency Care</span>
-                        <span className="text-[10px] text-slate-500 font-bold">3.1 km</span>
+                        <span className="text-[10px] text-slate-600 font-bold tabular-nums">3.1 km</span>
                       </div>
-                      <p className="text-[11px] text-slate-500">ER Trauma Bay 01 • Available</p>
+                      <p className="text-[11px] text-slate-600">ER Trauma Bay 01 · Available</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Action Trigger Button */}
-                <div className="pt-2 flex justify-between items-center">
-                  <span className="text-[11px] text-slate-500">
+                <div className="pt-2 flex flex-wrap justify-between items-center gap-3">
+                  <span className="text-[11px] text-slate-600">
                     Auto-alerts National Emergency Ambulance Dispatcher (108)
                   </span>
 
                   <button
                     onClick={handleEscalateReferral}
-                    className="bg-[#FF5630] hover:bg-red-600 text-slate-900 font-extrabold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-lg shadow-red-600/30 uppercase tracking-wide animate-pulse"
+                    className="bg-[#E11D48] hover:bg-[#BE123C] text-white font-extrabold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-lg shadow-[#E11D48]/25 uppercase tracking-wide transition-colors"
                   >
                     <PhoneCall className="w-3.5 h-3.5" /> Escalate to Emergency Referral
                   </button>
@@ -847,12 +846,12 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
 
                 {/* Success Banner */}
                 {escalationSuccess && (
-                  <div className="bg-[#FF5630]/20 border border-[#FF5630] p-3.5 rounded-xl text-slate-900 font-bold text-xs space-y-1 animate-fadeIn">
-                    <div className="flex items-center gap-2 text-red-200">
+                  <div className="bg-rose-50 border border-[#E11D48]/40 p-3.5 rounded-xl text-rose-950 font-bold text-xs space-y-1 animate-fadeIn">
+                    <div className="flex items-center gap-2 text-[#E11D48]">
                       <CheckCircle2 className="w-4 h-4 text-[#0D9488] shrink-0" />
                       <span>SOS Emergency Referral Triggered for {selectedPatient.patientName}!</span>
                     </div>
-                    <p className="text-[11px] font-normal text-slate-200">
+                    <p className="text-[11px] font-medium text-rose-900">
                       ALS Ambulance dispatch alert sent, ER Bed #03 at AIIMS Hospital pre-reserved, and hospital ER reception notified for zero-paperwork arrival.
                     </p>
                   </div>

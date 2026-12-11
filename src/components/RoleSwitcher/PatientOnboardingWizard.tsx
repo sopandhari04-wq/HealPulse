@@ -190,13 +190,13 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
       {/* HEADER SECTION */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0284C7] to-[#0D9488] flex items-center justify-center text-slate-900 shadow-lg shadow-blue-500/30 shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0284C7] to-[#0D9488] flex items-center justify-center text-white shadow-lg shadow-[#0284C7]/25 shrink-0">
             <Stethoscope className="w-6 h-6" />
           </div>
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
               Patient Intake Wizard
-              <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full font-extrabold uppercase tracking-wide">
+              <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full font-extrabold uppercase tracking-wide">
                 ABHA ABDM Compliant
               </span>
             </h2>
@@ -368,7 +368,7 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
           <div className="flex justify-end pt-2">
             <button
               onClick={() => setStep(2)}
-              className="bg-[#0284C7] hover:bg-blue-700 text-slate-900 font-black px-6 py-3 rounded-2xl text-xs flex items-center gap-2 shadow-lg shadow-blue-600/30 transition-all hover:scale-105"
+              className="bg-[#0284C7] hover:bg-sky-700 text-white font-black px-6 py-3 rounded-2xl text-xs flex items-center gap-2 shadow-lg shadow-[#0284C7]/25 transition-all hover:scale-105"
             >
               <span>Next: Critical Medical Profile</span>
               <ArrowRight className="w-4 h-4" />
@@ -397,8 +397,8 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
                     onClick={() => setBloodGroup(bg)}
                     className={`py-2 rounded-xl text-xs font-black border transition-all ${
                       bloodGroup === bg
-                        ? 'bg-[#E11D48] border-red-400 text-slate-900 shadow-lg shadow-red-500/30'
-                        : 'bg-white border-slate-200 text-slate-500 hover:text-slate-900'
+                        ? 'bg-[#E11D48] border-[#E11D48] text-white shadow-lg shadow-rose-500/25'
+                        : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {bg}
@@ -411,7 +411,7 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5 flex justify-between">
                 <span>Known Allergies (EHR Flag)</span>
-                <span className="text-[11px] text-amber-300 font-normal">⚠️ Flagged during prescription generation</span>
+                <span className="text-[11px] text-amber-700 font-medium">Flagged during prescription generation</span>
               </label>
 
               <div className="flex flex-wrap gap-2 mb-2">
@@ -424,11 +424,11 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
                       onClick={() => toggleAllergy(allergy)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
                         isSelected
-                          ? 'bg-amber-500/20 border-amber-500 text-amber-200'
-                          : 'bg-white border-slate-200 text-slate-500 hover:text-slate-900'
+                          ? 'bg-amber-50 border-amber-400 text-amber-900'
+                          : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      {isSelected && <Check className="w-3.5 h-3.5 text-amber-400" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-amber-600" />}
                       {allergy}
                     </button>
                   );
@@ -447,7 +447,7 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
                 <button
                   type="button"
                   onClick={handleAddCustomAllergy}
-                  className="bg-slate-200 hover:bg-slate-700 text-slate-900 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1"
+                  className="bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add
                 </button>
@@ -470,8 +470,8 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
                       onClick={() => toggleChronic(condition)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
                         isSelected
-                          ? 'bg-[#0284C7]/30 border-[#0284C7] text-cyan-200'
-                          : 'bg-white border-slate-200 text-slate-500 hover:text-slate-900'
+                          ? 'bg-sky-50 border-[#0284C7] text-sky-900'
+                          : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
                       }`}
                     >
                       {isSelected && <Check className="w-3.5 h-3.5 text-[#0D9488]" />}
@@ -493,7 +493,7 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
                 <button
                   type="button"
                   onClick={handleAddCustomChronic}
-                  className="bg-slate-200 hover:bg-slate-700 text-slate-900 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1"
+                  className="bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add
                 </button>
@@ -506,14 +506,14 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
           <div className="flex justify-between items-center pt-2">
             <button
               onClick={() => setStep(1)}
-              className="bg-slate-200 hover:bg-slate-700 text-slate-600 font-bold px-5 py-2.5 rounded-2xl text-xs flex items-center gap-1.5"
+              className="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-5 py-2.5 rounded-2xl text-xs flex items-center gap-1.5"
             >
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
 
             <button
               onClick={() => setStep(3)}
-              className="bg-[#0284C7] hover:bg-blue-700 text-slate-900 font-black px-6 py-3 rounded-2xl text-xs flex items-center gap-2 shadow-lg shadow-blue-600/30 transition-all hover:scale-105"
+              className="bg-[#0284C7] hover:bg-sky-700 text-white font-black px-6 py-3 rounded-2xl text-xs flex items-center gap-2 shadow-lg shadow-[#0284C7]/25 transition-all hover:scale-105"
             >
               <span>Next: Emergency Contact & ABHA ID</span>
               <ArrowRight className="w-4 h-4" />
@@ -561,7 +561,7 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
             <div className="space-y-2 pt-2 border-t border-slate-200">
               <label className="block text-xs font-bold text-slate-600 flex justify-between items-center">
                 <span>ABHA / Ayushman Bharat Digital Health ID Number</span>
-                <span className="text-[10px] text-emerald-400 font-mono font-bold">ABDM Sync Ready</span>
+                <span className="text-[10px] text-emerald-700 font-mono font-bold">ABDM Sync Ready</span>
               </label>
 
               <div className="flex gap-2">
@@ -577,7 +577,7 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
                 <button
                   type="button"
                   onClick={handleGenerateQR}
-                  className="bg-[#0D9488] hover:bg-cyan-500 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 shadow-md shrink-0 transition-all"
+                  className="bg-[#0D9488] hover:bg-[#0F766E] text-white font-extrabold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 shadow-md shrink-0 transition-all whitespace-nowrap"
                 >
                   <QrCode className="w-4 h-4" /> Generate Instant HealPulse Health QR
                 </button>
@@ -586,7 +586,7 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
 
             {/* Live QR Code Preview Card */}
             {qrGenerated && (
-              <div className="bg-gradient-to-br from-slate-900 to-blue-950/80 p-4 rounded-xl border border-cyan-500/30 flex flex-col sm:flex-row items-center gap-4 text-xs">
+              <div className="bg-slate-900 p-4 rounded-xl border border-[#0D9488]/40 flex flex-col sm:flex-row items-center gap-4 text-xs">
                 <div className="bg-white p-2.5 rounded-xl shrink-0 shadow-inner">
                   <div className="w-24 h-24 bg-[#F8FAFC] p-1.5 rounded-lg flex flex-col justify-between items-center relative overflow-hidden">
                     <div className="w-full h-full border-2 border-dashed border-[#0D9488] rounded flex flex-wrap p-1 gap-1 justify-center items-center">
@@ -599,12 +599,12 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
                 </div>
 
                 <div className="space-y-1 text-center sm:text-left">
-                  <span className="text-[10px] font-black text-[#0D9488] uppercase tracking-wider block">
+                  <span className="text-[10px] font-black text-teal-400 uppercase tracking-wider block">
                     INSTANT HEALPULSE HEALTH PASS GENERATED
                   </span>
-                  <p className="font-mono font-bold text-slate-900 text-sm">{abhaId}</p>
-                  <p className="text-[11px] text-slate-600">
-                    Contains encrypted blood group (<strong className="text-[#E11D48]">{bloodGroup}</strong>), emergency contact, and allergy flags for instant ER scanning.
+                  <p className="font-mono font-bold text-white text-sm">{abhaId}</p>
+                  <p className="text-[11px] text-slate-300">
+                    Contains encrypted blood group (<strong className="text-rose-400">{bloodGroup}</strong>), emergency contact, and allergy flags for instant ER scanning.
                   </p>
                 </div>
               </div>
@@ -614,7 +614,7 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
             <div className="space-y-4 pt-4 border-t border-slate-200">
               <label className="block text-xs font-bold text-slate-600 flex justify-between items-center">
                 <span>Health Insurance Policy (Pre-Auth Sync)</span>
-                <span className="text-[10px] text-emerald-400 font-mono font-bold">Instant TPA Ready</span>
+                <span className="text-[10px] text-emerald-700 font-mono font-bold">Instant TPA Ready</span>
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -652,7 +652,7 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
           <div className="flex justify-between items-center pt-2">
             <button
               onClick={() => setStep(2)}
-              className="bg-slate-200 hover:bg-slate-700 text-slate-600 font-bold px-5 py-2.5 rounded-2xl text-xs flex items-center gap-1.5"
+              className="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-5 py-2.5 rounded-2xl text-xs flex items-center gap-1.5"
             >
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
@@ -660,9 +660,9 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
             {/* Requirement Button: "Complete Profile & Launch App" */}
             <button
               onClick={handleCompleteAndLaunch}
-              className="bg-gradient-to-r from-[#0284C7] to-[#0D9488] hover:from-blue-700 hover:to-cyan-500 text-slate-900 font-black px-7 py-3.5 rounded-2xl text-sm flex items-center gap-2 shadow-xl shadow-cyan-500/20 transition-all hover:scale-105 active:scale-95"
+              className="bg-gradient-to-r from-[#0284C7] to-[#0D9488] hover:from-sky-700 hover:to-[#0F766E] text-white font-black px-7 py-3.5 rounded-2xl text-sm flex items-center gap-2 shadow-xl shadow-[#0284C7]/25 transition-all hover:scale-105 active:scale-95"
             >
-              <Sparkles className="w-4 h-4 text-cyan-200 animate-spin" />
+              <Sparkles className="w-4 h-4 text-white" />
               <span>Complete Profile & Launch App</span>
             </button>
           </div>

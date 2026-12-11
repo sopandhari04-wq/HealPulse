@@ -65,6 +65,7 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
   const [isListening, setIsListening] = useState<boolean>(false);
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [isSpeechSupported, setIsSpeechSupported] = useState<boolean>(true);
+  const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [chatInput, setChatInput] = useState<string>('');
@@ -231,7 +232,7 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
 
   const handleToggleListening = () => {
     if (!recognitionRef.current) {
-      alert("Speech Recognition is not supported in this browser.");
+      setVoiceNotice("Speech recognition is not supported in this browser — please type your symptoms below.");
       return;
     }
 
@@ -407,7 +408,7 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
         
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0284C7] to-[#0D9488] flex items-center justify-center text-slate-900 shadow-lg shadow-blue-500/20">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0284C7] to-[#0D9488] flex items-center justify-center text-white shadow-lg shadow-[#0284C7]/20">
               <Bot className="w-6 h-6" />
             </div>
             <div>
@@ -416,8 +417,8 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
                 <Sparkles className="w-4 h-4 text-[#0D9488]" />
               </h4>
               
-              <p className="text-[11px] font-bold text-emerald-400 flex items-center gap-1.5 mt-0.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <p className="text-[11px] font-bold text-emerald-700 flex items-center gap-1.5 mt-0.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
                 <span>AI Assistant (Human Doctor On-Duty)</span>
               </p>
             </div>
@@ -457,32 +458,39 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
             }}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border transition-all ${
               voiceMode
-                ? 'bg-gradient-to-r from-[#0284C7] to-[#0D9488] text-slate-900 border-cyan-400 shadow-md shadow-cyan-500/20'
-                : 'bg-slate-100 text-slate-500 border-slate-200 hover:text-slate-900'
+                ? 'bg-gradient-to-r from-[#0284C7] to-[#0D9488] text-white border-[#0284C7] shadow-md shadow-[#0284C7]/20'
+                : 'bg-slate-100 text-slate-600 border-slate-200 hover:text-slate-900'
             }`}
           >
-            {voiceMode ? <Volume2 className="w-4 h-4 animate-bounce text-cyan-200" /> : <VolumeX className="w-4 h-4" />}
-            <span>🎙️ Voice Mode: {voiceMode ? 'ON' : 'OFF'}</span>
+            {voiceMode ? <Volume2 className="w-4 h-4 animate-bounce text-white" /> : <VolumeX className="w-4 h-4" />}
+            <span>Voice Mode: {voiceMode ? 'ON' : 'OFF'}</span>
           </button>
         </div>
 
+        {voiceNotice && (
+          <div className="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between text-xs text-amber-800">
+            <span>{voiceNotice}</span>
+            <button type="button" onClick={() => setVoiceNotice(null)} className="font-bold text-amber-900 hover:underline ml-2">Dismiss</button>
+          </div>
+        )}
+
         {voiceMode && (
-          <div className="bg-slate-50 p-2 rounded-xl border border-cyan-500/30 flex items-center justify-between text-[11px] text-cyan-300 animate-fadeIn">
+          <div className="bg-sky-50 p-2.5 rounded-xl border border-sky-200 flex items-center justify-between text-[11px] text-[#0369A1] animate-fadeIn">
             <span className="font-mono font-bold flex items-center gap-1.5">
               {isSpeaking ? (
-                <>🔊 AI Speaking Response...</>
+                <>AI Speaking Response...</>
               ) : isListening ? (
-                <><Mic className="w-3.5 h-3.5 text-red-400 animate-pulse" /> Listening for speech input...</>
+                <><Mic className="w-3.5 h-3.5 text-[#E11D48] animate-pulse" /> Listening for speech input...</>
               ) : (
-                <>🎙️ Voice Assistant Active - Speak or Type below</>
+                <>Voice Assistant Active - Speak or Type below</>
               )}
             </span>
 
             <div className="flex items-center gap-1 h-6">
               <span className={`w-1.5 bg-[#0D9488] rounded-full transition-all ${isSpeaking || isListening ? 'animate-voice' : 'h-1.5'}`}></span>
               <span className={`w-1.5 bg-[#0284C7] rounded-full transition-all ${isSpeaking || isListening ? 'animate-voice' : 'h-2'}`}></span>
-              <span className={`w-1.5 bg-emerald-400 rounded-full transition-all ${isSpeaking || isListening ? 'animate-voice' : 'h-1'}`}></span>
-              <span className={`w-1.5 bg-cyan-300 rounded-full transition-all ${isSpeaking || isListening ? 'animate-voice' : 'h-2'}`}></span>
+              <span className={`w-1.5 bg-emerald-500 rounded-full transition-all ${isSpeaking || isListening ? 'animate-voice' : 'h-1'}`}></span>
+              <span className={`w-1.5 bg-sky-400 rounded-full transition-all ${isSpeaking || isListening ? 'animate-voice' : 'h-2'}`}></span>
               <span className={`w-1.5 bg-[#0D9488] rounded-full transition-all ${isSpeaking || isListening ? 'animate-voice' : 'h-1.5'}`}></span>
             </div>
           </div>
@@ -499,35 +507,35 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
             <div
               className={`max-w-[90%] rounded-2xl p-4 shadow-md leading-relaxed ${
                 msg.sender === 'user'
-                  ? 'bg-gradient-to-r from-[#0284C7] to-blue-700 text-slate-900 rounded-br-none'
+                  ? 'bg-gradient-to-r from-[#0284C7] to-[#0369A1] text-white rounded-br-none'
                   : 'bg-slate-50 border border-slate-200 text-slate-800 rounded-bl-none'
               }`}
             >
-              <p className="font-medium text-xs whitespace-pre-line text-slate-800">{msg.text}</p>
+              <p className={`font-medium text-xs whitespace-pre-line ${msg.sender === 'user' ? 'text-white' : 'text-slate-800'}`}>{msg.text}</p>
 
               {msg.type === 'red_alert' && (
-                <div className="mt-3 bg-red-950/80 border-2 border-[#E11D48] p-4 rounded-2xl text-slate-900 space-y-3 shadow-2xl shadow-red-900/40 relative overflow-hidden">
+                <div className="mt-3 bg-[#0F172A] border-2 border-[#E11D48] p-4 rounded-2xl text-white space-y-3 shadow-2xl shadow-rose-900/30 relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-[#E11D48]/20 rounded-full blur-3xl pointer-events-none"></div>
                   
-                  <div className="flex items-center gap-2 text-sm font-black text-[#E11D48] uppercase tracking-wider">
+                  <div className="flex items-center gap-2 text-sm font-black text-rose-400 uppercase tracking-wider">
                     <ShieldAlert className="w-6 h-6 animate-pulse" />
                     EMERGENCY RED ALERT TRIGGERED
                   </div>
-                  <p className="text-xs font-bold text-red-200">
+                  <p className="text-xs font-bold text-rose-100">
                     Critical symptoms detected. Immediate escalation dispatched to Hospital Referral & Live SOS Queue.
                   </p>
                   
                   <div className="grid grid-cols-2 gap-2 mt-2">
-                    <div className="bg-slate-50/80 border border-[#E11D48]/50 p-2.5 rounded-xl flex flex-col justify-center">
+                    <div className="bg-white border border-rose-200 p-2.5 rounded-xl flex flex-col justify-center">
                       <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Ambulance ETA</span>
-                      <span className="text-slate-900 font-bold text-lg flex items-center gap-1.5 mt-0.5">
+                      <span className="text-slate-900 font-bold text-lg flex items-center gap-1.5 mt-0.5 tabular-nums">
                         <Truck className="w-4 h-4 text-[#E11D48]" /> 4 mins
                       </span>
                     </div>
-                    <div className="bg-slate-50/80 border border-[#E11D48]/50 p-2.5 rounded-xl flex flex-col justify-center">
+                    <div className="bg-white border border-rose-200 p-2.5 rounded-xl flex flex-col justify-center">
                       <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Nearest ICU Bed</span>
                       <span className="text-slate-900 font-bold text-sm flex items-center gap-1.5 mt-0.5">
-                        <Building2 className="w-4 h-4 text-emerald-400" /> Apollo Hosp (1.2km)
+                        <Building2 className="w-4 h-4 text-emerald-600" /> Apollo Hosp (1.2km)
                       </span>
                     </div>
                   </div>
@@ -535,7 +543,7 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
                   <div className="pt-2 flex flex-wrap gap-2">
                     <button
                       onClick={onTriggerSOS}
-                      className="w-full bg-gradient-to-r from-[#E11D48] to-red-600 hover:from-red-600 hover:to-red-700 text-white font-black px-4 py-3 rounded-xl text-xs shadow-lg uppercase tracking-wide flex items-center justify-center gap-2 animate-pulse"
+                      className="w-full bg-[#E11D48] hover:bg-rose-700 text-white font-black px-4 py-3 rounded-xl text-xs shadow-lg uppercase tracking-wide flex items-center justify-center gap-2 animate-pulse"
                     >
                       <PhoneCall className="w-4 h-4" /> Dispatch Emergency Ambulance Now
                     </button>
@@ -544,22 +552,22 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
               )}
 
               {msg.type === 'generating_summary' && (
-                <div className="mt-3 bg-slate-100 p-4 rounded-xl border border-cyan-500/40 flex items-center gap-3 text-cyan-300 animate-pulse">
+                <div className="mt-3 bg-sky-50 p-4 rounded-xl border border-sky-200 flex items-center gap-3 text-[#0369A1] animate-pulse">
                   <RefreshCw className="w-5 h-5 animate-spin text-[#0D9488]" />
                   <span className="font-extrabold text-xs">
-                    📄 Generating Clinical Summary Report for Doctor Review...
+                    Generating Clinical Summary Report for Doctor Review...
                   </span>
                 </div>
               )}
 
               {msg.type === 'clinical_summary' && (
-                <div className="mt-3 bg-gradient-to-br from-slate-950 to-blue-950/90 border-2 border-[#0D9488]/60 p-4 rounded-2xl space-y-3.5 shadow-2xl text-slate-700">
+                <div className="mt-3 bg-white border-2 border-[#0D9488]/60 p-4 rounded-2xl space-y-3.5 shadow-xl text-slate-700">
                   <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                    <div className="flex items-center gap-2 text-xs font-extrabold text-[#0D9488] uppercase tracking-wider">
+                    <div className="flex items-center gap-2 text-xs font-extrabold text-[#0F766E] uppercase tracking-wider">
                       <FileText className="w-4 h-4 text-[#0D9488]" />
                       <span>Clinical Intake Summary Report</span>
                     </div>
-                    <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/30">
+                    <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-200">
                       ABHA Synced
                     </span>
                   </div>
@@ -574,13 +582,13 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
                       <div><span className="text-slate-500">Blood Group:</span> <strong className="text-[#E11D48]">{patientProfile.bloodGroup}</strong></div>
                       <div><span className="text-slate-500">ABHA ID:</span> <strong className="text-slate-900 font-mono">{patientProfile.abhaId}</strong></div>
                       <div><span className="text-slate-500">Phone:</span> <strong className="text-slate-900 font-mono">{patientProfile.phone || patientProfile.emergencyContactPhone}</strong></div>
-                      <div><span className="text-slate-500">Language:</span> <strong className="text-cyan-300">{patientProfile.preferredLanguage || selectedLanguage}</strong></div>
+                      <div><span className="text-slate-500">Language:</span> <strong className="text-[#0284C7]">{patientProfile.preferredLanguage || selectedLanguage}</strong></div>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                     <div className="bg-[#F8FAFC] p-2.5 rounded-xl border border-slate-200">
-                      <span className="text-[10px] text-amber-400 font-bold uppercase block mb-1">
+                      <span className="text-[10px] text-amber-700 font-bold uppercase block mb-1">
                         Reported Symptoms:
                       </span>
                       <p className="font-semibold text-slate-900">
@@ -592,11 +600,11 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
                     </div>
 
                     <div className="bg-[#F8FAFC] p-2.5 rounded-xl border border-slate-200">
-                      <span className="text-[10px] text-cyan-400 font-bold uppercase block mb-1">
+                      <span className="text-[10px] text-[#0F766E] font-bold uppercase block mb-1">
                         Known Allergies & Chronic:
                       </span>
                       <p className="font-semibold text-slate-700">
-                        Allergies: <span className="text-amber-300">{(patientProfile.allergies || []).join(', ')}</span>
+                        Allergies: <span className="text-amber-700">{(patientProfile.allergies || []).join(', ')}</span>
                       </p>
                       <p className="text-[11px] text-slate-700 mt-0.5">
                         Chronic: {(patientProfile.chronicConditions || []).join(', ')}
@@ -650,8 +658,8 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
       </div>
 
       {/* Mandatory Clinical Disclaimer */}
-      <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 flex items-center gap-2 text-[10px] text-amber-300">
-        <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+      <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center gap-2 text-[10px] text-amber-800">
+        <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
         <span>AI assistant, not a licensed doctor. In an emergency, dial local emergency services or click Trigger SOS.</span>
       </div>
 

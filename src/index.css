@@ -1,19 +1,95 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @layer base {
   :root {
-    --primary: #0284C7;
-    --secondary: #0D9488;
-    --bg-light: #F8FAFC;
-    --bg-dark: #0F172A;
-    --alert: #E11D48;
+    /* Clinical Brand & Semantic Color Architecture */
+    --hp-primary: #0284C7;        /* Clinical Sky Blue */
+    --hp-primary-hover: #0369A1;
+    --hp-secondary: #0D9488;      /* Hospital Teal */
+    --hp-secondary-hover: #0F766E;
+    --hp-alert: #E11D48;          /* Emergency Rose / Red */
+    --hp-alert-hover: #BE123C;
+    --hp-warning: #D97706;        /* Clinical Amber */
+    --hp-success: #16A34A;        /* Nominal Green */
+
+    /* Neutral Surfaces */
+    --hp-bg-light: #F8FAFC;       /* Clean Slate Canvas */
+    --hp-surface-light: #FFFFFF;  /* Crisp Card Surface */
+    --hp-border-light: #E2E8F0;   /* Subtle Slate Hairline */
+    --hp-bg-dark: #0F172A;        /* Deep Medical Slate */
+    --hp-surface-dark: #1E293B;   /* Elevated Dark Slate */
+    --hp-border-dark: #334155;    /* Subtle Dark Border */
+
+    /* Legacy variable aliases for backward safety */
+    --primary: var(--hp-primary);
+    --secondary: var(--hp-secondary);
+    --bg-light: var(--hp-bg-light);
+    --bg-dark: var(--hp-bg-dark);
+    --alert: var(--hp-alert);
   }
-  
+
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    background-color: var(--bg-light);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--hp-bg-light);
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
+  h1, h2 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--hp-primary);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.6);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes pulse-ring {
@@ -57,4 +133,13 @@
 .animate-radar {
   animation: radar-spin 2s linear infinite;
   transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
