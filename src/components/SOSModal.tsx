@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { X, PhoneCall, Activity, BedDouble, MapPin, Clock, Volume2, EyeOff, Eye, Sparkles } from 'lucide-react';
+import { collection, doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { db, OperationType, handleFirestoreError, clampStr } from '../firebase';
+import { useAuth } from '../context/AuthContext';
 
 interface SOSModalProps {
   isOpen: boolean;
@@ -7,6 +10,7 @@ interface SOSModalProps {
 }
 
 export const SOSModal: React.FC<SOSModalProps> = ({ isOpen, onClose }) => {
+  const { user, authReady } = useAuth();
   const [secondsLeft, setSecondsLeft] = useState(165); // 2m 45s
   const [vitals, setVitals] = useState({ hr: 112, spo2: 91, bp: '158/98' });
   const [visualsMuted, setVisualsMuted] = useState(false);
@@ -22,9 +26,25 @@ export const SOSModal: React.FC<SOSModalProps> = ({ isOpen, onClose }) => {
       body: JSON.stringify({ emergencyNote: 'Critical ALS dispatch request' })
     })
       .then(res => res.json())
-      .then(data => {
+      .then(async (data) => {
         if (data.success) {
           setSosDetails(data);
+          if (authReady && user?.id) {
+            const sosRef = doc(collection(db, 'users', user.id, 'sosEvents'));
+            const sosPath = `users/${user.id}/sosEvents/${sosRef.id}`;
+            try {
+              await setDoc(sosRef, {
+                userId: user.id,
+                hospitalName: clampStr(data.hospital?.name, 150, 'Metro Health Super Specialty Hospital'),
+                ambulanceNumber: clampStr(data.ambulanceNumber, 40, 'KA-01-EQ-9110'),
+                status: 'dispatched',
+                etaMins: typeof data.ambulanceEtaMins === 'number' ? data.ambulanceEtaMins : 8,
+                createdAt: serverTimestamp(),
+              });
+            } catch (error) {
+              handleFirestoreError(error, OperationType.CREATE, sosPath);
+            }
+          }
         }
       })
       .catch(err => console.error('SOS mock dispatch error:', err));
@@ -38,7 +58,7 @@ export const SOSModal: React.FC<SOSModalProps> = ({ isOpen, onClose }) => {
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [isOpen]);
+  }, [isOpen, authReady, user?.id]);
 
   if (!isOpen) return null;
 

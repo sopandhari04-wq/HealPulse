@@ -51,7 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-300">
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              API Mock Engine Active
+              {user ? 'Cloud Firestore Synced' : 'Cloud Firestore Ready'}
             </div>
             <button onClick={onScrollToSimulator} className="hover:text-white transition-colors flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-[#0D9488]" /> Simulator
@@ -65,18 +65,28 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="hidden sm:flex items-center gap-3">
             {user ? (
               <div className="flex items-center gap-2 bg-slate-800/50 border border-slate-700 p-1.5 rounded-2xl pr-3">
-                <div className="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center font-bold text-sm shadow">
-                  {user.full_name.charAt(0).toUpperCase()}
-                </div>
-                <div className="flex flex-col mr-2">
-                  <div className="text-xs font-bold text-white line-clamp-1">{user.full_name}</div>
-                  <div className="text-[9px] text-slate-400 flex items-center gap-1.5">
-                    <span>32M</span>
-                    <span className="w-1 h-1 rounded-full bg-slate-600"></span>
-                    <span className="text-red-400 font-bold">O+</span>
+                <button
+                  onClick={() => openAuthModal()}
+                  className="flex items-center gap-2 text-left hover:opacity-90 transition-opacity"
+                  title="Edit Cloud Medical Profile"
+                >
+                  <div className="w-9 h-9 rounded-xl bg-[#0284C7] text-white flex items-center justify-center font-bold text-sm shadow">
+                    {user.full_name.charAt(0).toUpperCase()}
                   </div>
-                </div>
-                <button className="p-1.5 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg transition-colors border border-slate-600">
+                  <div className="flex flex-col mr-2">
+                    <div className="text-xs font-bold text-white line-clamp-1">{user.full_name}</div>
+                    <div className="text-[9px] text-slate-400 flex items-center gap-1.5">
+                      <span>{user.age ?? 32}{(user.gender || 'U').charAt(0).toUpperCase()}</span>
+                      <span className="w-1 h-1 rounded-full bg-slate-600"></span>
+                      <span className="text-red-400 font-bold">{user.blood_group || 'O+'}</span>
+                    </div>
+                  </div>
+                </button>
+                <button
+                  onClick={() => openAuthModal()}
+                  title="View Cloud Profile"
+                  className="p-1.5 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg transition-colors border border-slate-600"
+                >
                   <QrCode className="w-4 h-4" />
                 </button>
                 <div className="w-px h-6 bg-slate-700 mx-1"></div>
@@ -90,10 +100,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             ) : (
               <button
-                onClick={() => openAuthModal('login')}
+                onClick={() => openAuthModal()}
                 className="bg-[#0284C7] hover:bg-[#0369a1] text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow transition-all flex items-center gap-1.5"
               >
-                <User className="w-3.5 h-3.5 text-[#0D9488]" /> Sign In / Register
+                <User className="w-3.5 h-3.5 text-[#0D9488]" /> Sign In with Google
               </button>
             )}
           </div>
@@ -114,7 +124,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="lg:hidden border-t border-slate-800 py-4 px-2 space-y-3 bg-[#0F172A]">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs w-max mb-4">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              API Mock Engine Active
+              {user ? 'Cloud Firestore Synced' : 'Cloud Firestore Ready'}
             </div>
             
             {user ? (
@@ -126,14 +136,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <div>
                     <div className="text-sm font-bold text-white">{user.full_name}</div>
                     <div className="text-[10px] text-slate-400 flex items-center gap-1.5">
-                      <span>32M</span>
+                      <span>{user.age ?? 32}{(user.gender || 'U').charAt(0).toUpperCase()}</span>
                       <span className="w-1 h-1 rounded-full bg-slate-600"></span>
-                      <span className="text-red-400 font-bold">O+</span>
+                      <span className="text-red-400 font-bold">{user.blood_group || 'O+'}</span>
                     </div>
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <button className="p-2 bg-slate-700 text-white rounded-lg">
+                  <button
+                    onClick={() => { openAuthModal(); setMobileMenuOpen(false); }}
+                    className="p-2 bg-slate-700 text-white rounded-lg"
+                  >
                     <QrCode className="w-4 h-4" />
                   </button>
                   <button
@@ -146,10 +159,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             ) : (
               <button
-                onClick={() => { openAuthModal('login'); setMobileMenuOpen(false); }}
+                onClick={() => { openAuthModal(); setMobileMenuOpen(false); }}
                 className="w-full bg-[#0284C7] text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2"
               >
-                <User className="w-4 h-4 text-[#0D9488]" /> Sign In / Register
+                <User className="w-4 h-4 text-[#0D9488]" /> Sign In with Google
               </button>
             )}
 

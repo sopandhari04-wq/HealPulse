@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { X, Building2, Stethoscope, Truck, ShieldCheck, CheckCircle2, Send, RefreshCw } from 'lucide-react';
+import { collection, doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { db, OperationType, handleFirestoreError, clampStr } from '../firebase';
+import { useAuth } from '../context/AuthContext';
 
 interface PartnerModalProps {
   isOpen: boolean;
@@ -7,6 +10,7 @@ interface PartnerModalProps {
 }
 
 export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) => {
+  const { user, authReady } = useAuth();
   const [organization, setOrganization] = useState('');
   const [category, setCategory] = useState<'Hospital' | 'Doctor Network' | 'Pharmacy' | 'Insurer / Enterprise'>('Hospital');
   const [contactPerson, setContactPerson] = useState('');
@@ -23,6 +27,31 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
     e.preventDefault();
     setIsSubmitting(true);
     try {
+      if (authReady && user?.id) {
+        const appRef = doc(collection(db, 'partnerApplications'));
+        const appPath = `partnerApplications/${appRef.id}`;
+        try {
+          await setDoc(appRef, {
+            userId: user.id,
+            organization: clampStr(organization, 150),
+            category,
+            contactPerson: clampStr(contactPerson, 100),
+            email: clampStr(email, 150),
+            phone: clampStr(phone, 30),
+            notes: clampStr(notes, 1000),
+            status: 'submitted',
+            createdAt: serverTimestamp(),
+          });
+          setSubmittedData({
+            applicationId: appRef.id,
+            message: `Partner application for ${organization} saved to HealPulse Cloud Firestore.`,
+          });
+          return;
+        } catch (error) {
+          handleFirestoreError(error, OperationType.CREATE, appPath);
+        }
+      }
+
       const response = await fetch('/api/partner-request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

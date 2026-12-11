@@ -2,8 +2,22 @@ import React, { useState, useRef, useEffect } from 'react';
 import { 
   Bot, QrCode, ShoppingBag, AlertTriangle, CheckCircle2, Clock, Activity, 
   ShieldAlert, Sparkles, Send, Download, RefreshCw, Plus, Heart, Thermometer, 
-  Pill, Check, X, Smartphone, Monitor, PhoneCall, Shield, User, ArrowRight, ClipboardList, WifiOff, CreditCard
+  Pill, Check, X, Smartphone, Monitor, PhoneCall, Shield, User, ArrowRight, ClipboardList, WifiOff, CreditCard, Cloud, Trash2
 } from 'lucide-react';
+import {
+  collection,
+  doc,
+  onSnapshot,
+  query,
+  where,
+  limit,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { db, OperationType, handleFirestoreError, clampStr, clampStrList } from '../../firebase';
+import { useAuth } from '../../context/AuthContext';
 import { mockInitialPatient, mockMedicines } from '../../data/mockEcosystemData';
 import { PatientOnboardingWizard } from './PatientOnboardingWizard';
 import { MultilingualAITriageChat } from './MultilingualAITriageChat';
@@ -32,6 +46,7 @@ interface PillReminder {
 }
 
 export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }) => {
+  const { user, authReady, openAuthModal } = useAuth();
   // Navigation & View Mode
   const [activeTab, setActiveTab] = useState<'dashboard' | 'triage' | 'qrid' | 'pharmacy' | 'diagnostics' | 'family' | 'insurance'>('dashboard');
   const [viewMode, setViewMode] = useState<'web' | 'mobile'>('web');
@@ -47,7 +62,7 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
     }
   });
 
-  // Patient Profile (Loaded from localStorage or default mock)
+  // Patient Profile (Loaded from localStorage or default mock, synced from Cloud Firestore when signed in)
   const [patientProfile, setPatientProfile] = useState<PatientProfile>(() => {
     try {
       const saved = localStorage.getItem('healpulse_patient_data');
@@ -59,6 +74,29 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
     }
     return mockInitialPatient;
   });
+
+  useEffect(() => {
+    if (!user) return;
+    setPatientProfile((prev) => ({
+      ...prev,
+      id: user.id,
+      name: user.full_name || prev.name,
+      age: user.age ?? prev.age,
+      gender: user.gender || prev.gender,
+      phone: user.phone || prev.phone,
+      preferredLanguage: user.preferred_language || prev.preferredLanguage,
+      bloodGroup: user.blood_group || prev.bloodGroup,
+      abhaId: user.abha_id || prev.abhaId,
+      allergies: user.allergies && user.allergies.length > 0 ? user.allergies : prev.allergies,
+      chronicConditions:
+        user.chronic_conditions && user.chronic_conditions.length > 0
+          ? user.chronic_conditions
+          : prev.chronicConditions,
+      emergencyContactName: user.emergency_contact_name || prev.emergencyContactName,
+      emergencyContactPhone: user.emergency_contact_phone || prev.emergencyContactPhone,
+      lastUpdated: 'Synced with Cloud Firestore',
+    }));
+  }, [user]);
 
   const [isEditingProfile, setIsEditingProfile] = useState(false);
 
@@ -99,6 +137,49 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
     { id: '2', medicine: 'Paracetamol 500mg', dosage: '1 tablet for mild fever', time: '2:00 PM', status: 'pending' },
     { id: '3', medicine: 'Cetirizine 10mg', dosage: '1 tablet before sleep', time: '9:00 PM', status: 'upcoming' }
   ]);
+  const [isAddingPill, setIsAddingPill] = useState(false);
+  const [newPillMed, setNewPillMed] = useState('');
+  const [newPillDosage, setNewPillDosage] = useState('');
+  const [newPillTime, setNewPillTime] = useState('08:00 PM');
+
+  // Subscribe to Cloud Firestore pillReminders when authenticated
+  const uid = user?.id;
+  useEffect(() => {
+    if (!authReady || !uid) return;
+    const pillsPath = `users/${uid}/pillReminders`;
+    const q = query(
+      collection(db, 'users', uid, 'pillReminders'),
+      where('userId', '==', uid),
+      limit(30)
+    );
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const items: PillReminder[] = [];
+        snapshot.forEach((docSnap) => {
+          const d = docSnap.data();
+          const statusVal =
+            d.status === 'taken' || d.status === 'pending' || d.status === 'upcoming'
+              ? d.status
+              : 'pending';
+          items.push({
+            id: docSnap.id,
+            medicine: String(d.medicine || ''),
+            dosage: String(d.dosage || ''),
+            time: String(d.scheduledTime || ''),
+            status: statusVal,
+          });
+        });
+        if (items.length > 0) {
+          setPillReminders(items);
+        }
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, pillsPath);
+      }
+    );
+    return unsubscribe;
+  }, [authReady, uid]);
 
   // Vitals Graph State
   const [selectedVital, setSelectedVital] = useState<'hr' | 'spo2' | 'temp'>('hr');
@@ -183,17 +264,113 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
     }, 1000);
   };
 
-  const handleMarkPillTaken = (id: string) => {
-    setPillReminders((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, status: 'taken' as const } : p))
-    );
+  const handleMarkPillTaken = async (id: string) => {
+    if (authReady && uid) {
+      const pillPath = `users/${uid}/pillReminders/${id}`;
+      try {
+        await updateDoc(doc(db, 'users', uid, 'pillReminders', id), {
+          status: 'taken',
+          updatedAt: serverTimestamp(),
+        });
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPDATE, pillPath);
+      }
+    } else {
+      setPillReminders((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, status: 'taken' as const } : p))
+      );
+    }
+  };
+
+  const handleAddPillReminder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPillMed.trim()) return;
+    const medicine = clampStr(newPillMed, 120);
+    const dosage = clampStr(newPillDosage, 120, '1 tablet');
+    const scheduledTime = clampStr(newPillTime, 30, '08:00 PM');
+
+    if (authReady && uid) {
+      const pillRef = doc(collection(db, 'users', uid, 'pillReminders'));
+      const pillPath = `users/${uid}/pillReminders/${pillRef.id}`;
+      try {
+        await setDoc(pillRef, {
+          userId: uid,
+          medicine,
+          dosage,
+          scheduledTime,
+          status: 'pending',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, pillPath);
+      }
+    } else {
+      setPillReminders((prev) => [
+        ...prev,
+        {
+          id: `pill_${Date.now()}`,
+          medicine,
+          dosage,
+          time: scheduledTime,
+          status: 'pending',
+        },
+      ]);
+    }
+    setNewPillMed('');
+    setNewPillDosage('');
+    setIsAddingPill(false);
+  };
+
+  const handleDeletePillReminder = async (id: string) => {
+    if (authReady && uid) {
+      const pillPath = `users/${uid}/pillReminders/${id}`;
+      try {
+        await deleteDoc(doc(db, 'users', uid, 'pillReminders', id));
+      } catch (error) {
+        handleFirestoreError(error, OperationType.DELETE, pillPath);
+      }
+    } else {
+      setPillReminders((prev) => prev.filter((p) => p.id !== id));
+    }
   };
 
   const addToCart = (medId: string) => {
     setCart((prev) => ({ ...prev, [medId]: (prev[medId] || 0) + 1 }));
   };
 
-  const handleCheckoutPharmacy = () => {
+  const handleCheckoutPharmacy = async () => {
+    const selectedItems = (Object.entries(cart) as [string, number][])
+      .filter(([, qty]) => qty > 0)
+      .map(([medId, qty]) => {
+        const med = mockMedicines.find((m) => m.id === medId);
+        return med ? `${med.name} x${qty}` : `${medId} x${qty}`;
+      });
+
+    if (authReady && uid && selectedItems.length > 0) {
+      const orderRef = doc(collection(db, 'users', uid, 'pharmacyOrders'));
+      const orderPath = `users/${uid}/pharmacyOrders/${orderRef.id}`;
+      try {
+        await setDoc(orderRef, {
+          userId: uid,
+          orderCode: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
+          patientName: clampStr(patientProfile.name, 100, 'Patient'),
+          deliveryAddress: 'Patient ABHA Home Address (Express Delivery)',
+          items: clampStrList(selectedItems, 20, 120),
+          status: 'Received',
+          etaMinutes: 12,
+          riderName: 'Vikram Singh (Rider #82)',
+          riderPhone: '+91 98111 22334',
+          temperatureControlled: true,
+          sourceRole: 'patient',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, orderPath);
+      }
+    }
+
     setOrderPlaced(true);
     setTimeout(() => {
       setCart({});
@@ -520,12 +697,79 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
 
                 {/* WIDGET 2: SMART PILL REMINDER TIMELINE */}
                 <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-5">
-                  <div className="flex justify-between items-center mb-1">
+                  <div className="flex flex-wrap justify-between items-center gap-2 mb-1">
                     <h4 className="font-bold text-white text-base flex items-center gap-2">
                       <Pill className="w-5 h-5 text-[#0052CC]" /> Smart Pill Reminder Timeline
                     </h4>
-                    <span className="text-[11px] text-slate-400 font-medium">3 Doses Today</span>
+                    <div className="flex items-center gap-2">
+                      {user ? (
+                        <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+                          <Cloud className="w-3 h-3" /> Cloud Synced
+                        </span>
+                      ) : (
+                        <button
+                          onClick={openAuthModal}
+                          className="text-[10px] font-bold text-cyan-300 hover:underline"
+                        >
+                          Sign in to save
+                        </button>
+                      )}
+                      <button
+                        onClick={() => setIsAddingPill(!isAddingPill)}
+                        className="text-[11px] font-bold bg-[#0052CC] hover:bg-blue-600 text-white px-2.5 py-1 rounded-lg flex items-center gap-1"
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Add Dose
+                      </button>
+                    </div>
                   </div>
+
+                  {isAddingPill && (
+                    <form onSubmit={handleAddPillReminder} className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-2.5 text-xs">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input
+                          type="text"
+                          required
+                          maxLength={120}
+                          value={newPillMed}
+                          onChange={(e) => setNewPillMed(e.target.value)}
+                          placeholder="Medicine (e.g. Metformin 500mg)"
+                          className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-[#0052CC]"
+                        />
+                        <input
+                          type="text"
+                          maxLength={120}
+                          value={newPillDosage}
+                          onChange={(e) => setNewPillDosage(e.target.value)}
+                          placeholder="Dosage (e.g. 1 tablet after dinner)"
+                          className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-[#0052CC]"
+                        />
+                        <input
+                          type="text"
+                          maxLength={30}
+                          value={newPillTime}
+                          onChange={(e) => setNewPillTime(e.target.value)}
+                          placeholder="Time (e.g. 08:00 PM)"
+                          className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-[#0052CC]"
+                        />
+                      </div>
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsAddingPill(false)}
+                          className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-bold"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                        >
+                          Save Reminder
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
                   <div className="space-y-3">
                     {pillReminders.map((pill) => (
                       <div
@@ -551,20 +795,27 @@ export const PatientRoleView: React.FC<PatientRoleViewProps> = ({ onTriggerSOS }
                             <div className="text-[11px] text-slate-400">{pill.dosage} • {pill.time}</div>
                           </div>
                         </div>
-                        {pill.status === 'pending' ? (
+                        <div className="flex items-center gap-2">
+                          {pill.status === 'pending' || pill.status === 'upcoming' ? (
+                            <button
+                              onClick={() => handleMarkPillTaken(pill.id)}
+                              className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-2 rounded-xl text-xs shadow flex items-center gap-1.5 transition-colors"
+                            >
+                              <Check className="w-4 h-4" /> Mark Taken
+                            </button>
+                          ) : (
+                            <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1.5 border border-emerald-500/30 bg-emerald-950/50 px-3 py-1.5 rounded-xl">
+                              <Check className="w-3.5 h-3.5" /> Taken ✓
+                            </span>
+                          )}
                           <button
-                            onClick={() => handleMarkPillTaken(pill.id)}
-                            className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs shadow flex items-center gap-1.5 transition-colors"
+                            onClick={() => handleDeletePillReminder(pill.id)}
+                            title="Delete reminder"
+                            className="p-2 text-slate-500 hover:text-rose-400 transition-colors"
                           >
-                            <Check className="w-4 h-4" /> Mark Taken
+                            <Trash2 className="w-4 h-4" />
                           </button>
-                        ) : pill.status === 'taken' ? (
-                          <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1.5 border border-emerald-500/30 bg-emerald-950/50 px-3 py-1.5 rounded-xl">
-                            <Check className="w-3.5 h-3.5" /> Taken ✓
-                          </span>
-                        ) : (
-                          <span className="text-[11px] font-medium text-slate-500 pr-2">Upcoming</span>
-                        )}
+                        </div>
                       </div>
                     ))}
                   </div>

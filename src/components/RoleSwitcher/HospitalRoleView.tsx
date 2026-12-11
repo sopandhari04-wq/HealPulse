@@ -1,13 +1,42 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Building2, QrCode, BedDouble, Database, CheckCircle2, ShieldAlert, 
   RefreshCw, Activity, Filter, Lock, MapPin, Truck, PhoneCall, CreditCard, 
   Sparkles, Clock, HeartPulse, AlertTriangle, FileText, Shield, UserCheck, 
-  Camera, Zap, ArrowRight, ChevronRight, Eye, Radio, Check
+  Camera, Zap, ArrowRight, ChevronRight, Eye, Radio, Check, Cloud
 } from 'lucide-react';
+import {
+  collection,
+  doc,
+  limit,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import { db, OperationType, handleFirestoreError, clampStr } from '../../firebase';
+import { useAuth } from '../../context/AuthContext';
 import { mockHospitalBeds, mockInitialPatient } from '../../data/mockEcosystemData';
+import { HospitalBed } from '../../types';
+
+interface CloudAdmissionRecord {
+  docId: string;
+  bookingId: string;
+  bedId: string;
+  bedNumber: string;
+  department: HospitalBed['department'];
+  patientName: string;
+  insurancePolicy: string;
+  preAuthAmount: string;
+  status: 'reserved' | 'occupied' | 'discharged';
+}
 
 export const HospitalRoleView: React.FC = () => {
+  const { user, authReady, openAuthModal } = useAuth();
+  const uid = user?.id;
+
   // Main module view switcher: 'sos_radar' | 'qr_scanner' | 'bed_admission'
   const [activeModule, setActiveModule] = useState<'sos_radar' | 'qr_scanner' | 'bed_admission'>('sos_radar');
 
@@ -16,15 +45,15 @@ export const HospitalRoleView: React.FC = () => {
   const [qrScanned, setQrScanned] = useState(true); // Default to scanned so user sees EHR profile immediately or can re-scan
 
   // Module 2: SOS Radar State
-  const [etaMinutes, setEtaMinutes] = useState(6);
-  const [ambulanceStatus, setAmbulanceStatus] = useState('In Transit (High Speed)');
+  const [etaMinutes] = useState(6);
 
   // Module 3: Bed & Admission State
-  const [totalBeds, setTotalBeds] = useState(50);
-  const [icuAvailable, setIcuAvailable] = useState(4);
-  const [generalAvailable, setGeneralAvailable] = useState(12);
+  const [totalBeds] = useState(50);
   const [admissionDepartmentFilter, setAdmissionDepartmentFilter] = useState<'All' | 'ICU' | 'Emergency ER' | 'General Ward'>('All');
-  
+  const [cloudAdmissions, setCloudAdmissions] = useState<CloudAdmissionRecord[]>([]);
+  const [localAdmittedBeds, setLocalAdmittedBeds] = useState<Record<string, { status: 'reserved' | 'occupied'; patientName: string }>>({});
+  const [isAdmitting, setIsAdmitting] = useState(false);
+
   // Instant Admission Modal / Success State
   const [admissionSuccess, setAdmissionSuccess] = useState<null | {
     bookingId: string;
@@ -34,6 +63,101 @@ export const HospitalRoleView: React.FC = () => {
     preAuthAmount: string;
     timestamp: string;
   }>(null);
+
+  useEffect(() => {
+    if (!authReady || !uid) {
+      setCloudAdmissions([]);
+      return;
+    }
+    const admissionsPath = `users/${uid}/hospitalAdmissions`;
+    const q = query(
+      collection(db, 'users', uid, 'hospitalAdmissions'),
+      where('userId', '==', uid),
+      limit(30)
+    );
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const list: { item: CloudAdmissionRecord; ms: number }[] = [];
+        snapshot.forEach((docSnap) => {
+          const d = docSnap.data();
+          const st = d.status === 'reserved' || d.status === 'occupied' || d.status === 'discharged' ? d.status : 'occupied';
+          const dept =
+            d.department === 'ICU' ||
+            d.department === 'Ventilator' ||
+            d.department === 'Emergency ER' ||
+            d.department === 'General Ward' ||
+            d.department === 'Pediatric ICU'
+              ? d.department
+              : 'ICU';
+          const ms = d.createdAt && typeof d.createdAt.toMillis === 'function' ? d.createdAt.toMillis() : 0;
+          list.push({
+            ms,
+            item: {
+              docId: docSnap.id,
+              bookingId: String(d.bookingId || ''),
+              bedId: String(d.bedId || ''),
+              bedNumber: String(d.bedNumber || ''),
+              department: dept,
+              patientName: String(d.patientName || ''),
+              insurancePolicy: String(d.insurancePolicy || ''),
+              preAuthAmount: String(d.preAuthAmount || ''),
+              status: st,
+            },
+          });
+        });
+        list.sort((a, b) => b.ms - a.ms);
+        setCloudAdmissions(list.map((entry) => entry.item));
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, admissionsPath);
+      }
+    );
+    return unsubscribe;
+  }, [authReady, uid]);
+
+  const activeAdmissionsByBedId = useMemo(() => {
+    const map = new Map<string, CloudAdmissionRecord>();
+    cloudAdmissions.forEach((adm) => {
+      if (adm.status !== 'discharged' && !map.has(adm.bedId)) {
+        map.set(adm.bedId, adm);
+      }
+    });
+    return map;
+  }, [cloudAdmissions]);
+
+  const beds = useMemo(() => {
+    return mockHospitalBeds.map((bed) => {
+      const cloudAdm = activeAdmissionsByBedId.get(bed.id);
+      if (cloudAdm) {
+        return {
+          ...bed,
+          status: cloudAdm.status,
+          assignedPatient: `${cloudAdm.patientName} (${cloudAdm.bookingId})`,
+          cloudDocId: cloudAdm.docId,
+        };
+      }
+      const localAdm = localAdmittedBeds[bed.id];
+      if (localAdm) {
+        return {
+          ...bed,
+          status: localAdm.status,
+          assignedPatient: localAdm.patientName,
+          cloudDocId: undefined,
+        };
+      }
+      return { ...bed, cloudDocId: undefined };
+    });
+  }, [activeAdmissionsByBedId, localAdmittedBeds]);
+
+  const icuOccupiedAdditions = beds.filter(
+    (b) => b.department === 'ICU' && b.status !== 'available' && mockHospitalBeds.find((m) => m.id === b.id)?.status === 'available'
+  ).length;
+  const generalOccupiedAdditions = beds.filter(
+    (b) => b.department === 'General Ward' && b.status !== 'available' && mockHospitalBeds.find((m) => m.id === b.id)?.status === 'available'
+  ).length;
+  const icuAvailable = Math.max(0, 4 - icuOccupiedAdditions);
+  const generalAvailable = Math.max(0, 12 - generalOccupiedAdditions);
 
   // Simulate QR Scan Handler
   const handleSimulateQRScan = () => {
@@ -46,25 +170,73 @@ export const HospitalRoleView: React.FC = () => {
   };
 
   // One-Click Instant Admission Handler
-  const handleInstantAdmission = (bedNumber?: string, dept?: string) => {
-    const bookingId = `BED-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+  const handleInstantAdmission = async (bedNumber?: string, dept?: string) => {
+    if (isAdmitting) return;
+    setIsAdmitting(true);
     const selectedBed = bedNumber || 'ICU Bed 04';
-    
-    // Decrement bed count if available
-    if (dept === 'ICU' || !dept) {
-      if (icuAvailable > 0) setIcuAvailable(prev => prev - 1);
-    } else if (dept === 'General Ward') {
-      if (generalAvailable > 0) setGeneralAvailable(prev => prev - 1);
-    }
+    const matchedBed = mockHospitalBeds.find((b) => b.bedNumber === selectedBed);
+    const bedId = matchedBed?.id || 'B-ICU-04';
+    const resolvedDept: HospitalBed['department'] =
+      matchedBed?.department ||
+      (dept === 'General Ward' || dept === 'Emergency ER' || dept === 'Ventilator' || dept === 'Pediatric ICU'
+        ? dept
+        : 'ICU');
+    const bookingId = `BED-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const activePatientName = user?.full_name
+      ? `${user.full_name} (ABHA #${user.abha_id || '91-4832-1092-4810'})`
+      : 'Rahul Sharma (ABHA #91-4832-1092-4810)';
+    const insurancePolicy = 'Star Health Premier #SH-88301-A';
+    const preAuthAmount = '$10,000 (Auto Pre-Authorized)';
+    const nextStatus: 'reserved' | 'occupied' = selectedBed === 'ICU Bed 03' ? 'reserved' : 'occupied';
 
-    setAdmissionSuccess({
-      bookingId,
-      bedNumber: selectedBed,
-      patientName: 'Rahul Sharma (ABHA #91-4832-1092-4810)',
-      insurancePolicy: 'Star Health Premier #SH-88301-A',
-      preAuthAmount: '$10,000 (Auto Pre-Authorized)',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-    });
+    try {
+      if (authReady && uid) {
+        const admRef = doc(collection(db, 'users', uid, 'hospitalAdmissions'));
+        const admPath = `users/${uid}/hospitalAdmissions/${admRef.id}`;
+        await setDoc(admRef, {
+          userId: uid,
+          bookingId: clampStr(bookingId, 40),
+          bedId: clampStr(bedId, 40),
+          bedNumber: clampStr(selectedBed, 80),
+          department: resolvedDept,
+          patientName: clampStr(activePatientName, 120),
+          insurancePolicy: clampStr(insurancePolicy, 120),
+          preAuthAmount: clampStr(preAuthAmount, 80),
+          status: nextStatus,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }).catch((err) => handleFirestoreError(err, OperationType.CREATE, admPath));
+      } else {
+        setLocalAdmittedBeds((prev) => ({
+          ...prev,
+          [bedId]: { status: nextStatus, patientName: activePatientName },
+        }));
+      }
+
+      setAdmissionSuccess({
+        bookingId,
+        bedNumber: selectedBed,
+        patientName: activePatientName,
+        insurancePolicy,
+        preAuthAmount,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      });
+    } finally {
+      setIsAdmitting(false);
+    }
+  };
+
+  const handleReleaseCloudBed = async (docId: string) => {
+    if (!authReady || !uid || !docId) return;
+    const admPath = `users/${uid}/hospitalAdmissions/${docId}`;
+    try {
+      await updateDoc(doc(db, 'users', uid, 'hospitalAdmissions', docId), {
+        status: 'discharged',
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, admPath);
+    }
   };
 
   return (
@@ -86,8 +258,20 @@ export const HospitalRoleView: React.FC = () => {
                 City Level-1 Trauma Center • Live Sync
               </span>
             </div>
-            <p className="text-xs text-slate-300 mt-0.5">
-              HealPulse 24/7 Command Console • ABHA EHR Interoperable Gateway
+            <p className="text-xs text-slate-300 mt-0.5 flex items-center gap-2 flex-wrap">
+              <span>HealPulse 24/7 Command Console • ABHA EHR Interoperable Gateway</span>
+              {authReady && uid ? (
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                  <Cloud className="w-3 h-3" /> Cloud Beds Synced
+                </span>
+              ) : (
+                <button
+                  onClick={openAuthModal}
+                  className="inline-flex items-center gap-1 text-[10px] font-bold text-cyan-300 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 px-2 py-0.5 rounded-full transition-colors"
+                >
+                  <Cloud className="w-3 h-3" /> Sign In to Persist Beds
+                </button>
+              )}
             </p>
           </div>
         </div>
@@ -596,7 +780,7 @@ export const HospitalRoleView: React.FC = () => {
 
               {/* Visual Bed Cards Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {mockHospitalBeds
+                {beds
                   .filter(b => admissionDepartmentFilter === 'All' || b.department === admissionDepartmentFilter)
                   .map(bed => {
                     const isAvailable = bed.status === 'available';
@@ -636,18 +820,27 @@ export const HospitalRoleView: React.FC = () => {
                             Pre-Auth Sync: <strong className="text-emerald-400">Active</strong>
                           </span>
 
-                          <button
-                            onClick={() => handleInstantAdmission(bed.bedNumber, bed.department)}
-                            disabled={!isAvailable}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 ${
-                              isAvailable
-                                ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/30'
-                                : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
-                            }`}
-                          >
-                            <CreditCard className="w-3.5 h-3.5" />
-                            {isAvailable ? 'One-Click Instant Admission' : 'Occupied'}
-                          </button>
+                          {bed.cloudDocId ? (
+                            <button
+                              onClick={() => handleReleaseCloudBed(bed.cloudDocId!)}
+                              className="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30"
+                            >
+                              Discharge & Release
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => handleInstantAdmission(bed.bedNumber, bed.department)}
+                              disabled={!isAvailable || isAdmitting}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1.5 ${
+                                isAvailable
+                                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/30'
+                                  : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                              }`}
+                            >
+                              <CreditCard className="w-3.5 h-3.5" />
+                              {isAvailable ? 'One-Click Instant Admission' : bed.status === 'reserved' ? 'Reserved' : 'Occupied'}
+                            </button>
+                          )}
                         </div>
                       </div>
                     );

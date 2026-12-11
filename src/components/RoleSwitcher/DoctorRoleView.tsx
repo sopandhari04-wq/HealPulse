@@ -1,16 +1,45 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Stethoscope, ShieldAlert, FileText, CheckCircle2, AlertTriangle, Plus, Trash2, 
-  Send, Sparkles, Activity, PhoneCall, Building2, Truck, Check, Heart, Shield, RefreshCw
+  Send, Sparkles, Activity, PhoneCall, Building2, Truck, Check, Heart, Shield, RefreshCw, Cloud
 } from 'lucide-react';
-import { mockDoctorQueue, mockHospitalBeds } from '../../data/mockEcosystemData';
+import {
+  collection,
+  doc,
+  limit,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+} from 'firebase/firestore';
+import { db, OperationType, handleFirestoreError, clampStr, clampStrList } from '../../firebase';
+import { useAuth } from '../../context/AuthContext';
+import { mockDoctorQueue } from '../../data/mockEcosystemData';
 import { DoctorQueueItem } from '../../types';
 
 interface DoctorRoleViewProps {
   onTriggerSOS?: () => void;
 }
 
+interface SavedPrescriptionSummary {
+  id: string;
+  patientName: string;
+  abhaId: string;
+  medicinesSummary: string[];
+  routeToPharmacy: boolean;
+  signatureHash: string;
+  createdAtLabel: string;
+}
+
 export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) => {
+  const { user, authReady, openAuthModal } = useAuth();
+  const uid = user?.id;
+  const [persistedQueueIds, setPersistedQueueIds] = useState<Set<string>>(new Set());
+  const [savedPrescriptions, setSavedPrescriptions] = useState<SavedPrescriptionSummary[]>([]);
+  const [isIssuingRx, setIsIssuingRx] = useState(false);
   // Queue state with status
   const [queue, setQueue] = useState<DoctorQueueItem[]>(
     mockDoctorQueue.map(item => ({ ...item, status: item.status || 'Upcoming' }))
@@ -21,11 +50,187 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
   
   const [queueFilter, setQueueFilter] = useState<'All' | 'Upcoming' | 'In Progress' | 'Completed'>('All');
 
+  // Subscribe to persisted doctorQueue, patient triageReports, and signed prescriptions when signed in
+  useEffect(() => {
+    if (!authReady || !uid) {
+      setPersistedQueueIds(new Set());
+      setSavedPrescriptions([]);
+      return;
+    }
+
+    const queuePath = `users/${uid}/doctorQueue`;
+    const queueQuery = query(
+      collection(db, 'users', uid, 'doctorQueue'),
+      where('userId', '==', uid),
+      limit(30)
+    );
+    const unsubQueue = onSnapshot(
+      queueQuery,
+      (snapshot) => {
+        const persistedMap = new Map<string, DoctorQueueItem>();
+        const idSet = new Set<string>();
+        snapshot.forEach((docSnap) => {
+          const d = docSnap.data();
+          idSet.add(docSnap.id);
+          const sev = d.severity === 'RED' || d.severity === 'YELLOW' || d.severity === 'GREEN' ? d.severity : 'GREEN';
+          const st = d.status === 'Upcoming' || d.status === 'In Progress' || d.status === 'Completed' ? d.status : 'Upcoming';
+          persistedMap.set(docSnap.id, {
+            id: docSnap.id,
+            patientName: String(d.patientName || 'Patient'),
+            age: typeof d.age === 'number' ? d.age : 30,
+            gender: String(d.gender || 'Male'),
+            abhaId: String(d.abhaId || ''),
+            symptoms: Array.isArray(d.symptoms) ? d.symptoms.map(String) : [],
+            severity: sev,
+            timeInQueue: 'Cloud Synced',
+            vitals: { spO2: sev === 'RED' ? 92 : 98, bp: sev === 'RED' ? '152/96' : '120/80', heartRate: sev === 'RED' ? 108 : 76, temp: '98.6°F' },
+            aiFlag: String(d.aiFlag || ''),
+            status: st,
+          });
+        });
+        setPersistedQueueIds(idSet);
+        setQueue((prev) => {
+          const baseIds = new Set(mockDoctorQueue.map((m) => m.id));
+          const updatedBase = prev
+            .filter((item) => baseIds.has(item.id) || persistedMap.has(item.id) || item.id.startsWith('TR-'))
+            .map((item) => (persistedMap.has(item.id) ? { ...item, status: persistedMap.get(item.id)!.status } : item));
+          persistedMap.forEach((pItem, pId) => {
+            if (!updatedBase.some((u) => u.id === pId)) {
+              updatedBase.unshift(pItem);
+            }
+          });
+          return updatedBase;
+        });
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, queuePath);
+      }
+    );
+
+    const triagePath = `users/${uid}/triageReports`;
+    const triageQuery = query(
+      collection(db, 'users', uid, 'triageReports'),
+      where('userId', '==', uid),
+      limit(15)
+    );
+    const unsubTriage = onSnapshot(
+      triageQuery,
+      (snapshot) => {
+        const triageEntries: DoctorQueueItem[] = [];
+        snapshot.forEach((docSnap) => {
+          const d = docSnap.data();
+          const sev = d.severity === 'RED' || d.severity === 'YELLOW' || d.severity === 'GREEN' ? d.severity : 'YELLOW';
+          triageEntries.push({
+            id: `TR-${docSnap.id}`,
+            patientName: user?.full_name || 'Patient Triage',
+            age: user?.age ?? 29,
+            gender: user?.gender || 'Male',
+            abhaId: user?.abha_id || '91-4832-1092-4810',
+            symptoms: Array.isArray(d.symptoms) && d.symptoms.length > 0 ? d.symptoms.map(String) : ['AI Triage Intake'],
+            severity: sev,
+            timeInQueue: 'AI Triage Live',
+            vitals: { spO2: sev === 'RED' ? 91 : 97, bp: sev === 'RED' ? '156/94' : '122/80', heartRate: sev === 'RED' ? 110 : 80, temp: '99.1°F' },
+            aiFlag: String(d.summary || 'Synced from Patient AI Triage'),
+            status: 'Upcoming',
+          });
+        });
+        if (triageEntries.length > 0) {
+          setQueue((prev) => {
+            const withoutOldTriage = prev.filter((item) => !item.id.startsWith('TR-'));
+            const merged = [...triageEntries, ...withoutOldTriage];
+            return merged;
+          });
+        }
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, triagePath);
+      }
+    );
+
+    const rxPath = `users/${uid}/prescriptions`;
+    const rxQuery = query(
+      collection(db, 'users', uid, 'prescriptions'),
+      where('userId', '==', uid),
+      limit(15)
+    );
+    const unsubRx = onSnapshot(
+      rxQuery,
+      (snapshot) => {
+        const list: { item: SavedPrescriptionSummary; ms: number }[] = [];
+        snapshot.forEach((docSnap) => {
+          const d = docSnap.data();
+          const ts = d.createdAt && typeof d.createdAt.toMillis === 'function' ? d.createdAt.toMillis() : 0;
+          const dateLabel = d.createdAt && typeof d.createdAt.toDate === 'function'
+            ? d.createdAt.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : 'Synced';
+          list.push({
+            ms: ts,
+            item: {
+              id: docSnap.id,
+              patientName: String(d.patientName || ''),
+              abhaId: String(d.abhaId || ''),
+              medicinesSummary: Array.isArray(d.medicinesSummary) ? d.medicinesSummary.map(String) : [],
+              routeToPharmacy: Boolean(d.routeToPharmacy),
+              signatureHash: String(d.signatureHash || 'DS-88401-SIG'),
+              createdAtLabel: dateLabel,
+            },
+          });
+        });
+        list.sort((a, b) => b.ms - a.ms);
+        setSavedPrescriptions(list.map((entry) => entry.item));
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, rxPath);
+      }
+    );
+
+    return () => {
+      unsubQueue();
+      unsubTriage();
+      unsubRx();
+    };
+  }, [authReady, uid, user?.full_name, user?.age, user?.gender, user?.abha_id]);
+
   // Handle status update
-  const handleUpdateStatus = (id: string, newStatus: 'Upcoming' | 'In Progress' | 'Completed') => {
+  const handleUpdateStatus = async (id: string, newStatus: 'Upcoming' | 'In Progress' | 'Completed') => {
+    const targetItem = queue.find((item) => item.id === id);
     setQueue(prevQueue => prevQueue.map(item => item.id === id ? { ...item, status: newStatus } : item));
     if (selectedPatient.id === id) {
       setSelectedPatient(prev => ({ ...prev, status: newStatus }));
+    }
+
+    if (authReady && uid && targetItem) {
+      const safeId = id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128) || 'DQ-ITEM';
+      const entryPath = `users/${uid}/doctorQueue/${safeId}`;
+      const entryRef = doc(db, 'users', uid, 'doctorQueue', safeId);
+      try {
+        if (persistedQueueIds.has(safeId)) {
+          await updateDoc(entryRef, {
+            status: newStatus,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await setDoc(entryRef, {
+            userId: uid,
+            patientName: clampStr(targetItem.patientName, 100, 'Patient'),
+            age: Number.isFinite(targetItem.age) ? Math.max(0, Math.min(150, Math.round(targetItem.age))) : 30,
+            gender: clampStr(targetItem.gender, 32, 'Male'),
+            abhaId: clampStr(targetItem.abhaId, 40),
+            symptoms: clampStrList(targetItem.symptoms, 20, 80),
+            severity: targetItem.severity,
+            status: newStatus,
+            aiFlag: clampStr(targetItem.aiFlag, 300),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+      } catch (error) {
+        handleFirestoreError(
+          error,
+          persistedQueueIds.has(safeId) ? OperationType.UPDATE : OperationType.CREATE,
+          entryPath
+        );
+      }
     }
   };
 
@@ -65,11 +270,60 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
   };
 
   // Handle Digital Prescription Sign & Issue
-  const handleIssuePrescription = () => {
-    setPrescriptionSuccess(true);
-    setTimeout(() => {
-      setPrescriptionSuccess(false);
-    }, 5000);
+  const handleIssuePrescription = async () => {
+    if (prescribedDrugs.length === 0 || isIssuingRx) return;
+    setIsIssuingRx(true);
+    try {
+      if (authReady && uid) {
+        const medicinesSummary = clampStrList(
+          prescribedDrugs.map((d) => `${d.name} (${d.dosage} • ${d.frequency} • ${d.duration})`),
+          20,
+          120
+        );
+        const batch = writeBatch(db);
+        const rxRef = doc(collection(db, 'users', uid, 'prescriptions'));
+        batch.set(rxRef, {
+          userId: uid,
+          patientName: clampStr(selectedPatient.patientName, 100, 'Patient'),
+          abhaId: clampStr(selectedPatient.abhaId, 40),
+          doctorName: 'Dr. Aniruddh K.',
+          doctorRegNo: 'MC-88401',
+          signatureHash: 'DS-88401-SIG',
+          medicinesSummary,
+          routeToPharmacy,
+          createdAt: serverTimestamp(),
+        });
+
+        if (routeToPharmacy) {
+          const orderRef = doc(collection(db, 'users', uid, 'pharmacyOrders'));
+          batch.set(orderRef, {
+            userId: uid,
+            orderCode: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
+            patientName: clampStr(selectedPatient.patientName, 100, 'Patient'),
+            deliveryAddress: 'ABHA Verified Address • Express Medical Corridor',
+            items: medicinesSummary,
+            status: 'Received',
+            etaMinutes: 14,
+            riderName: 'Apollo Dark Hub Rider #14',
+            riderPhone: '+91 98111 22334',
+            temperatureControlled: true,
+            sourceRole: 'doctor',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+
+        await batch.commit();
+      }
+      setPrescriptionSuccess(true);
+      setTimeout(() => {
+        setPrescriptionSuccess(false);
+      }, 5000);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, `users/${uid}/prescriptions`);
+    } finally {
+      setIsIssuingRx(false);
+    }
   };
 
   // Handle Emergency Escalation Referral
@@ -112,10 +366,22 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <span className="bg-slate-800 border border-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5">
-            <Activity className="w-3.5 h-3.5 text-[#0D9488]" /> 4 Patients in Queue
+            <Activity className="w-3.5 h-3.5 text-[#0D9488]" /> {queue.length} Patients in Queue
           </span>
+          {authReady && uid ? (
+            <span className="bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5">
+              <Cloud className="w-3.5 h-3.5" /> Cloud Synced
+            </span>
+          ) : (
+            <button
+              onClick={openAuthModal}
+              className="bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 text-xs px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 transition-colors"
+            >
+              <Cloud className="w-3.5 h-3.5" /> Sign In to Sync
+            </button>
+          )}
         </div>
       </div>
 
@@ -474,17 +740,45 @@ export const DoctorRoleView: React.FC<DoctorRoleViewProps> = ({ onTriggerSOS }) 
 
                   <button
                     onClick={handleIssuePrescription}
-                    className="bg-gradient-to-r from-[#0052CC] to-blue-600 hover:from-blue-600 hover:to-blue-700 text-slate-900 font-extrabold px-5 py-3 rounded-xl text-xs flex items-center gap-2 shadow-xl shadow-blue-500/20 transform hover:scale-[1.02] active:scale-95 transition-all"
+                    disabled={isIssuingRx || prescribedDrugs.length === 0}
+                    className="bg-gradient-to-r from-[#0052CC] to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-extrabold px-5 py-3 rounded-xl text-xs flex items-center gap-2 shadow-xl shadow-blue-500/20 transform hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50"
                   >
-                    <Send className="w-4 h-4" /> Sign-Off & Prescribe
+                    <Send className="w-4 h-4" /> {isIssuingRx ? 'Signing & Syncing...' : 'Sign-Off & Prescribe'}
                   </button>
                 </div>
 
                 {/* Success Banner */}
                 {prescriptionSuccess && (
-                  <div className="bg-emerald-500/20 border border-emerald-500/40 p-3 rounded-xl text-emerald-300 font-bold text-xs flex items-center gap-2 animate-fadeIn">
+                  <div className="bg-emerald-500/15 border border-emerald-500/40 p-3 rounded-xl text-emerald-800 font-bold text-xs flex items-center gap-2 animate-fadeIn">
                     <CheckCircle2 className="w-4 h-4 text-[#0D9488] shrink-0" />
-                    <span>Signed-Off! Items auto-routed to In-App Local Store for 15-min delivery to {selectedPatient.patientName}.</span>
+                    <span>
+                      Signed-Off{authReady && uid ? ' & Saved to Cloud Firestore' : ''}!{' '}
+                      {routeToPharmacy
+                        ? `Routed to Pharmacy Dispatch for 15-min delivery to ${selectedPatient.patientName}.`
+                        : `Saved for ${selectedPatient.patientName}.`}
+                    </span>
+                  </div>
+                )}
+
+                {/* Persisted Cloud E-Prescriptions */}
+                {savedPrescriptions.length > 0 && (
+                  <div className="pt-3 border-t border-slate-200 space-y-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                      <Cloud className="w-3.5 h-3.5 text-[#0284C7]" /> Signed E-Prescriptions (Cloud Vault)
+                    </span>
+                    <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                      {savedPrescriptions.slice(0, 5).map((rx) => (
+                        <div key={rx.id} className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                          <div>
+                            <strong className="text-slate-900">{rx.patientName}</strong>
+                            <span className="text-slate-500 ml-1.5">({rx.medicinesSummary.length} meds • {rx.createdAtLabel})</span>
+                          </div>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-[#0D9488] border border-emerald-500/30">
+                            {rx.routeToPharmacy ? 'Routed to Pharmacy' : 'Signed'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
 

@@ -5,6 +5,9 @@ import {
   Activity, ArrowRight, Heart, Truck, Building2
 } from 'lucide-react';
 import { PatientProfile } from '../../types';
+import { collection, doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { db, OperationType, handleFirestoreError, clampStr, clampStrList } from '../../firebase';
+import { useAuth } from '../../context/AuthContext';
 
 interface Message {
   id: string;
@@ -34,6 +37,26 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
   connectedDoctorQueue,
   setConnectedDoctorQueue
 }) => {
+  const { user, authReady } = useAuth();
+
+  const saveTriageReportToCloud = async (symptomsList: string[], severity: 'RED' | 'YELLOW' | 'GREEN', summaryText: string) => {
+    if (!authReady || !user?.id) return;
+    const reportsPath = `users/${user.id}/triageReports`;
+    const reportRef = doc(collection(db, 'users', user.id, 'triageReports'));
+    try {
+      await setDoc(reportRef, {
+        userId: user.id,
+        symptoms: clampStrList(symptomsList, 20, 80),
+        severity,
+        summary: clampStr(summaryText, 1000, 'Triage summary recorded'),
+        language: clampStr(selectedLanguage, 40, 'English'),
+        createdAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, `${reportsPath}/${reportRef.id}`);
+    }
+  };
+
   const [selectedLanguage, setSelectedLanguage] = useState<string>(
     patientProfile.preferredLanguage || 'Hinglish'
   );
@@ -266,16 +289,8 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
       setMessages((prev) => [...prev, alertMsg]);
       speakText(redAlertText);
 
-      // Save Triage report to DB
-      fetch('/api/triage/report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          symptoms: [userMsgText],
-          riskLevel: 'RED',
-          summary: 'Critical symptoms flagged: Chest pain / severe respiratory distress'
-        })
-      }).catch(err => console.error('Failed to save triage report:', err));
+      // Save Triage report to Cloud Firestore
+      saveTriageReportToCloud([userMsgText], 'RED', 'Critical symptoms flagged: Chest pain / severe respiratory distress');
 
       return;
     }
@@ -355,16 +370,12 @@ export const MultilingualAITriageChat: React.FC<MultilingualAITriageChatProps> =
                 setMessages((prev) => [...prev, summaryMsg]);
                 speakText(summaryText);
 
-                // Save Triage report to backend API
-                fetch('/api/triage/report', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    symptoms: [userMsgText],
-                    riskLevel: 'YELLOW',
-                    summary: `Evaluated ${selectedLanguage} triage symptoms: ${userMsgText}`
-                  })
-                }).catch(err => console.error('Failed to save triage report:', err));
+                // Save Triage report to Cloud Firestore
+                saveTriageReportToCloud(
+                  [userMsgText],
+                  'YELLOW',
+                  `Evaluated ${selectedLanguage} triage symptoms: ${userMsgText}`
+                );
 
              }, 1600);
            }, 1500);

@@ -1,16 +1,107 @@
-import React, { useState } from 'react';
-import { HeartPulse, Activity, Utensils, Apple, Droplets, Target, Calendar, CheckCircle2, AlertCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { HeartPulse, Activity, Utensils, Apple, Droplets, Target, Calendar, CheckCircle2, AlertCircle, Cloud } from 'lucide-react';
+import { collection, doc, getDocs, limit, query, setDoc, serverTimestamp, where } from 'firebase/firestore';
+import { db, OperationType, handleFirestoreError, clampStr } from '../../firebase';
+import { useAuth } from '../../context/AuthContext';
+
+interface SavedVitalLog {
+  id: string;
+  bloodSugar: string;
+  bloodPressure: string;
+  recommendation: string;
+  timeLabel: string;
+}
 
 export const ChronicCareRoleView: React.FC = () => {
+  const { user, authReady } = useAuth();
   const [activeTab, setActiveTab] = useState<'pathway' | 'logging'>('pathway');
   const [bloodSugar, setBloodSugar] = useState('');
   const [bloodPressure, setBloodPressure] = useState('');
   const [aiRecommendation, setAiRecommendation] = useState<string | null>(null);
+  const [recentLogs, setRecentLogs] = useState<SavedVitalLog[]>([]);
 
-  const handleLogVitals = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!authReady || !user?.id) return;
+    const uid = user.id;
+    const logsPath = `users/${uid}/vitalLogs`;
+
+    const loadVitals = async () => {
+      try {
+        const q = query(
+          collection(db, 'users', uid, 'vitalLogs'),
+          where('userId', '==', uid),
+          limit(10)
+        );
+        const snap = await getDocs(q);
+        const items: { item: SavedVitalLog; ms: number }[] = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          const ms = d.createdAt?.toMillis ? d.createdAt.toMillis() : 0;
+          items.push({
+            ms,
+            item: {
+              id: docSnap.id,
+              bloodSugar: String(d.bloodSugar || ''),
+              bloodPressure: String(d.bloodPressure || ''),
+              recommendation: String(d.recommendation || ''),
+              timeLabel: ms ? new Date(ms).toLocaleString() : 'Saved',
+            },
+          });
+        });
+        items.sort((a, b) => b.ms - a.ms);
+        const sorted = items.map((x) => x.item);
+        setRecentLogs(sorted);
+        if (sorted.length > 0 && !aiRecommendation) {
+          setAiRecommendation(sorted[0].recommendation);
+        }
+      } catch (error) {
+        handleFirestoreError(error, OperationType.LIST, logsPath);
+      }
+    };
+
+    loadVitals();
+  }, [authReady, user?.id]);
+
+  const handleLogVitals = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (bloodSugar || bloodPressure) {
-      setAiRecommendation("Based on your recent logs, consider reducing sodium intake today and ensuring a 15-minute walk post-dinner. Your blood sugar is trending stable.");
+    if (!bloodSugar && !bloodPressure) return;
+
+    const numericSugar = Number(bloodSugar);
+    const recommendation =
+      numericSugar > 140
+        ? 'Your logged blood glucose is elevated. Prioritize high-fiber vegetables, stay hydrated, and take a 15-minute post-meal walk.'
+        : 'Based on your recent logs, consider reducing sodium intake today and ensuring a 15-minute walk post-dinner. Your readings are trending stable.';
+
+    setAiRecommendation(recommendation);
+
+    if (authReady && user?.id) {
+      const logPath = `users/${user.id}/vitalLogs`;
+      const logRef = doc(collection(db, 'users', user.id, 'vitalLogs'));
+      const cleanSugar = clampStr(bloodSugar, 20, 'N/A');
+      const cleanBp = clampStr(bloodPressure, 20, 'N/A');
+      const cleanRec = clampStr(recommendation, 1000);
+
+      try {
+        await setDoc(logRef, {
+          userId: user.id,
+          bloodSugar: cleanSugar,
+          bloodPressure: cleanBp,
+          recommendation: cleanRec,
+          createdAt: serverTimestamp(),
+        });
+        setRecentLogs((prev) => [
+          {
+            id: logRef.id,
+            bloodSugar: cleanSugar,
+            bloodPressure: cleanBp,
+            recommendation: cleanRec,
+            timeLabel: 'Just now',
+          },
+          ...prev,
+        ]);
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, `${logPath}/${logRef.id}`);
+      }
     }
   };
 
@@ -27,6 +118,11 @@ export const ChronicCareRoleView: React.FC = () => {
             Personalized recovery pathways & lifestyle tracking
           </p>
         </div>
+        {user && (
+          <span className="text-xs font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-full flex items-center gap-1.5 w-fit">
+            <Cloud className="w-3.5 h-3.5" /> Synced to Firestore
+          </span>
+        )}
       </div>
 
       {/* Tabs */}
@@ -110,6 +206,7 @@ export const ChronicCareRoleView: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-600 mb-1">Blood Pressure (mmHg)</label>
                 <input
                   type="text"
+                  maxLength={20}
                   value={bloodPressure}
                   onChange={(e) => setBloodPressure(e.target.value)}
                   placeholder="e.g. 120/80"
@@ -123,6 +220,20 @@ export const ChronicCareRoleView: React.FC = () => {
                 Save Vitals & Get AI Feedback
               </button>
             </form>
+
+            {recentLogs.length > 0 && (
+              <div className="mt-5 pt-4 border-t border-slate-200 space-y-2">
+                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Recent Cloud Logs</h4>
+                {recentLogs.slice(0, 3).map((log) => (
+                  <div key={log.id} className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs flex justify-between items-center">
+                    <span className="font-bold text-slate-800">
+                      Sugar: {log.bloodSugar || '-'} mg/dL • BP: {log.bloodPressure || '-'}
+                    </span>
+                    <span className="text-[10px] text-slate-500">{log.timeLabel}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">

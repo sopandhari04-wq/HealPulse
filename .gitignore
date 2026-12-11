@@ -6,3 +6,5 @@ coverage/
 *.log
 .env*
 !.env.example
+healpulse.db*
+DRAFT_firestore.rules

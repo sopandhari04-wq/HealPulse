@@ -4,6 +4,7 @@ import {
   Sparkles, AlertCircle, Globe, Stethoscope, Activity, Check, Plus, Trash2
 } from 'lucide-react';
 import { PatientProfile } from '../../types';
+import { useAuth } from '../../context/AuthContext';
 
 interface PatientOnboardingWizardProps {
   initialData?: PatientProfile;
@@ -16,6 +17,7 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
   onComplete,
   onSkip
 }) => {
+  const { user, updateProfile } = useAuth();
   // Current Step: 1, 2, or 3
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
@@ -156,6 +158,23 @@ export const PatientOnboardingWizard: React.FC<PatientOnboardingWizardProps> = (
       localStorage.setItem('healpulse_patient_onboarded', 'true');
     } catch (e) {
       console.warn('LocalStorage unavailable:', e);
+    }
+
+    // Persist to Cloud Firestore when authenticated
+    if (user) {
+      updateProfile({
+        fullName: finalProfile.name,
+        age: finalProfile.age,
+        gender: finalProfile.gender,
+        bloodGroup: finalProfile.bloodGroup,
+        phone: finalProfile.phone,
+        preferredLanguage: finalProfile.preferredLanguage,
+        abhaId: finalProfile.abhaId,
+        allergies: finalProfile.allergies,
+        chronicConditions: finalProfile.chronicConditions,
+        emergencyContactName: finalProfile.emergencyContactName,
+        emergencyContactPhone: finalProfile.emergencyContactPhone,
+      }).catch((err) => console.error('Cloud profile sync failed:', err));
     }
 
     onComplete(finalProfile);

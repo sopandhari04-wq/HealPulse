@@ -1,0 +1,673 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated HealPulse user and patient medical intake profile (owner-isolated PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 150,
+          "description": "Verified user email address."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display or legal full name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["patient"],
+          "description": "Account role (locked to patient on self-registration)."
+        },
+        "age": {
+          "type": "number",
+          "description": "Patient age in years (0-150)."
+        },
+        "gender": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Patient gender."
+        },
+        "bloodGroup": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "ABO/Rh blood group."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Primary phone number."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Preferred AI triage language."
+        },
+        "abhaId": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ABHA Health ID."
+        },
+        "allergies": {
+          "type": "array",
+          "description": "Known allergies (bounded list up to 20 entries)."
+        },
+        "chronicConditions": {
+          "type": "array",
+          "description": "Chronic conditions (bounded list up to 20 entries)."
+        },
+        "emergencyContactName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Emergency contact name."
+        },
+        "emergencyContactPhone": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Emergency contact phone."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "fullName",
+        "role",
+        "age",
+        "gender",
+        "bloodGroup",
+        "phone",
+        "preferredLanguage",
+        "abhaId",
+        "allergies",
+        "chronicConditions",
+        "emergencyContactName",
+        "emergencyContactPhone",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PillReminder": {
+      "title": "PillReminder",
+      "description": "Scheduled medication dose reminder owned by a patient.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "medicine": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "dosage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "scheduledTime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "status": {
+          "type": "string",
+          "enum": ["upcoming", "pending", "taken", "missed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "medicine",
+        "dosage",
+        "scheduledTime",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TriageReport": {
+      "title": "TriageReport",
+      "description": "AI preliminary clinical triage summary saved under a patient.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "symptoms": {
+          "type": "array"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["RED", "YELLOW", "GREEN"]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "symptoms", "severity", "summary", "language", "createdAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Persistent AI health assistant chat message for a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["user", "ai"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["general", "triage"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "sender", "text", "channel", "createdAt"]
+    },
+    "VitalLog": {
+      "title": "VitalLog",
+      "description": "Patient chronic care blood sugar and blood pressure log.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bloodSugar": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "bloodPressure": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "recommendation": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "bloodSugar", "bloodPressure", "recommendation", "createdAt"]
+    },
+    "SosEvent": {
+      "title": "SosEvent",
+      "description": "Emergency SOS dispatch log linked to a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hospitalName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "ambulanceNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["dispatched", "en_route", "arrived", "completed"]
+        },
+        "etaMins": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "hospitalName", "ambulanceNumber", "status", "etaMins", "createdAt"]
+    },
+    "DoctorQueueEntry": {
+      "title": "DoctorQueueEntry",
+      "description": "Persisted doctor consultation queue status entry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "patientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "age": {
+          "type": "number"
+        },
+        "gender": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "abhaId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "symptoms": {
+          "type": "array"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["RED", "YELLOW", "GREEN"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Upcoming", "In Progress", "Completed"]
+        },
+        "aiFlag": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "patientName",
+        "age",
+        "gender",
+        "abhaId",
+        "symptoms",
+        "severity",
+        "status",
+        "aiFlag",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrescriptionRecord": {
+      "title": "PrescriptionRecord",
+      "description": "Digitally signed doctor e-prescription record.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "patientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "abhaId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "doctorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "doctorRegNo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "signatureHash": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "medicinesSummary": {
+          "type": "array"
+        },
+        "routeToPharmacy": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "patientName",
+        "abhaId",
+        "doctorName",
+        "doctorRegNo",
+        "signatureHash",
+        "medicinesSummary",
+        "routeToPharmacy",
+        "createdAt"
+      ]
+    },
+    "HospitalAdmission": {
+      "title": "HospitalAdmission",
+      "description": "Hospital ER/ICU/Ward bed reservation and instant TPA admission record.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "bedId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "bedNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "department": {
+          "type": "string",
+          "enum": ["ICU", "Ventilator", "Emergency ER", "General Ward", "Pediatric ICU"]
+        },
+        "patientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "insurancePolicy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "preAuthAmount": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["reserved", "occupied", "discharged"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "bookingId",
+        "bedId",
+        "bedNumber",
+        "department",
+        "patientName",
+        "insurancePolicy",
+        "preAuthAmount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PharmacyOrder": {
+      "title": "PharmacyOrder",
+      "description": "Hyperlocal cold-chain pharmacy dispatch order.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "patientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "items": {
+          "type": "array"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Received", "Packed", "Out for Express Dispatch", "Delivered"]
+        },
+        "etaMinutes": {
+          "type": "number"
+        },
+        "riderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "riderPhone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "temperatureControlled": {
+          "type": "boolean"
+        },
+        "sourceRole": {
+          "type": "string",
+          "enum": ["doctor", "patient", "pharmacy"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "orderCode",
+        "patientName",
+        "deliveryAddress",
+        "items",
+        "status",
+        "etaMinutes",
+        "riderName",
+        "riderPhone",
+        "temperatureControlled",
+        "sourceRole",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PartnerApplication": {
+      "title": "PartnerApplication",
+      "description": "Ecosystem partner onboarding application submitted by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Hospital", "Doctor Network", "Pharmacy", "Insurer / Enterprise"]
+        },
+        "contactPerson": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 30
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "organization",
+        "category",
+        "contactPerson",
+        "email",
+        "phone",
+        "notes",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only patient profile and medical intake data."
+    },
+    "/users/{userId}/pillReminders/{pillId}": {
+      "schema": { "$ref": "#/entities/PillReminder" },
+      "description": "Patient medication reminders subcollection."
+    },
+    "/users/{userId}/triageReports/{reportId}": {
+      "schema": { "$ref": "#/entities/TriageReport" },
+      "description": "Patient AI triage reports subcollection."
+    },
+    "/users/{userId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Patient AI chat history subcollection."
+    },
+    "/users/{userId}/vitalLogs/{logId}": {
+      "schema": { "$ref": "#/entities/VitalLog" },
+      "description": "Patient chronic care vitals log subcollection."
+    },
+    "/users/{userId}/sosEvents/{sosId}": {
+      "schema": { "$ref": "#/entities/SosEvent" },
+      "description": "Patient SOS dispatch events subcollection."
+    },
+    "/users/{userId}/doctorQueue/{queueId}": {
+      "schema": { "$ref": "#/entities/DoctorQueueEntry" },
+      "description": "Doctor consultation queue status overrides and telemetry."
+    },
+    "/users/{userId}/prescriptions/{rxId}": {
+      "schema": { "$ref": "#/entities/PrescriptionRecord" },
+      "description": "Digitally signed doctor e-prescriptions."
+    },
+    "/users/{userId}/hospitalAdmissions/{admissionId}": {
+      "schema": { "$ref": "#/entities/HospitalAdmission" },
+      "description": "Hospital bed reservations and instant TPA admissions."
+    },
+    "/users/{userId}/pharmacyOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/PharmacyOrder" },
+      "description": "Hyperlocal pharmacy express dispatch orders."
+    },
+    "/partnerApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/PartnerApplication" },
+      "description": "Partner onboarding applications submitted by authenticated users."
+    }
+  }
+}

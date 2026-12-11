@@ -1,89 +1,77 @@
 import React, { useState, useEffect } from 'react';
-import { X, Lock, Mail, User, ShieldCheck, Heart, AlertCircle, Sparkles, Fingerprint, ScanFace, CheckCircle2 } from 'lucide-react';
+import {
+  X,
+  ShieldCheck,
+  AlertCircle,
+  Sparkles,
+  Fingerprint,
+  ScanFace,
+  CheckCircle2,
+  Cloud,
+  UserCheck,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { UserRole } from '../types';
 
 export const AuthModal: React.FC = () => {
-  const { isAuthModalOpen, closeAuthModal, authModalMode, login, register } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>(authModalMode);
-
-  // Form State
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [role, setRole] = useState<UserRole>('patient');
-  const [age, setAge] = useState<number>(32);
-  const [gender, setGender] = useState('Male');
-  const [bloodGroup, setBloodGroup] = useState('O+');
-  const [allergiesInput, setAllergiesInput] = useState('Penicillin, Dust');
-  const [emergencyName, setEmergencyName] = useState('Sarah Vance');
-  const [emergencyPhone, setEmergencyPhone] = useState('+1 555-0199');
-
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    isAuthModalOpen,
+    closeAuthModal,
+    user,
+    signInWithGoogle,
+    updateProfile,
+  } = useAuth();
 
   // Biometric Simulation State
   const [isScanning, setIsScanning] = useState(false);
   const [scanComplete, setScanComplete] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState(false);
 
-  // Reset state when modal closes
+  // Cloud Profile Editor State (for signed-in users)
+  const [fullName, setFullName] = useState('');
+  const [age, setAge] = useState<number>(32);
+  const [gender, setGender] = useState('Not Specified');
+  const [bloodGroup, setBloodGroup] = useState('O+');
+  const [allergiesInput, setAllergiesInput] = useState('');
+  const [emergencyName, setEmergencyName] = useState('');
+  const [emergencyPhone, setEmergencyPhone] = useState('');
+
+  useEffect(() => {
+    if (user) {
+      setFullName(user.full_name || '');
+      setAge(user.age ?? 32);
+      setGender(user.gender || 'Not Specified');
+      setBloodGroup(user.blood_group || 'O+');
+      setAllergiesInput((user.allergies || []).join(', '));
+      setEmergencyName(user.emergency_contact_name || '');
+      setEmergencyPhone(user.emergency_contact_phone || '');
+    }
+  }, [user]);
+
   useEffect(() => {
     if (!isAuthModalOpen) {
       setIsScanning(false);
       setScanComplete(false);
       setError(null);
+      setSaveSuccess(false);
     }
   }, [isAuthModalOpen]);
 
   if (!isAuthModalOpen) return null;
 
-  const handleSubmit = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!email || !password || (mode === 'register' && !fullName)) {
-      setError('Please fill in all required fields before scanning.');
-      return;
-    }
-
+  const handleGoogleSignIn = async () => {
     setLoading(true);
     setError(null);
-
-    if (mode === 'login') {
-      const res = await login(email, password);
-      if (!res.success) {
-        setError(res.error || 'Invalid credentials');
-      }
-    } else {
-      const allergiesArr = allergiesInput
-        .split(',')
-        .map(s => s.trim())
-        .filter(Boolean);
-
-      const res = await register({
-        email,
-        password,
-        fullName,
-        role,
-        age: Number(age),
-        gender,
-        bloodGroup,
-        allergies: allergiesArr,
-        emergencyContactName: emergencyName,
-        emergencyContactPhone: emergencyPhone
-      });
-
-      if (!res.success) {
-        setError(res.error || 'Registration failed');
-      }
+    const res = await signInWithGoogle();
+    if (!res.success) {
+      setError(res.error || 'Failed to sign in with Google.');
+      setScanComplete(false);
     }
     setLoading(false);
   };
 
-  const simulateBiometric = () => {
-    if (!email || !password || (mode === 'register' && !fullName)) {
-      setError('Please fill in all required fields first.');
-      return;
-    }
-    
+  const simulateBiometricAndSignIn = () => {
     setIsScanning(true);
     setError(null);
     setScanComplete(false);
@@ -91,22 +79,47 @@ export const AuthModal: React.FC = () => {
     setTimeout(() => {
       setIsScanning(false);
       setScanComplete(true);
-      
-      // Auto-submit after successful scan
       setTimeout(() => {
-        handleSubmit();
-      }, 800);
-    }, 2500);
+        handleGoogleSignIn();
+      }, 600);
+    }, 1400);
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setSaveSuccess(false);
+
+    const allergiesArr = allergiesInput
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const res = await updateProfile({
+      fullName,
+      age: Number(age),
+      gender,
+      bloodGroup,
+      allergies: allergiesArr,
+      emergencyContactName: emergencyName,
+      emergencyContactPhone: emergencyPhone,
+    });
+
+    if (res.success) {
+      setSaveSuccess(true);
+    } else {
+      setError(res.error || 'Could not update cloud profile.');
+    }
+    setLoading(false);
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
       <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative overflow-hidden text-slate-100 max-h-[90vh] overflow-y-auto custom-scrollbar">
-        {/* Glow Accent */}
-        <div className="absolute -top-24 -left-24 w-48 h-48 bg-[#0052CC]/30 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-[#00B8D9]/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-24 -left-24 w-48 h-48 bg-[#0284C7]/30 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-[#0D9488]/20 rounded-full blur-3xl pointer-events-none" />
 
-        {/* Close Button */}
         <button
           onClick={closeAuthModal}
           className="absolute top-5 right-5 p-2 text-slate-400 hover:text-white bg-slate-800/60 hover:bg-slate-800 rounded-full transition-colors z-10"
@@ -114,271 +127,205 @@ export const AuthModal: React.FC = () => {
           <X className="w-5 h-5" />
         </button>
 
-        {/* Modal Header */}
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-2">
-            <span className="p-2 bg-blue-500/10 text-[#00B8D9] rounded-xl border border-blue-500/20">
+            <span className="p-2 bg-sky-500/10 text-[#0D9488] rounded-xl border border-sky-500/20">
               <ShieldCheck className="w-5 h-5" />
             </span>
-            <span className="text-xs font-bold text-[#00B8D9] uppercase tracking-wider">
-              Secure JWT Auth Engine
+            <span className="text-xs font-bold text-[#0D9488] uppercase tracking-wider flex items-center gap-1.5">
+              <Cloud className="w-3.5 h-3.5" /> Cloud Firestore & Firebase Auth
             </span>
           </div>
           <h2 className="text-2xl font-black text-white tracking-tight">
-            {mode === 'login' ? 'Sign In to HealPulse' : 'Create Your Account'}
+            {user ? 'Cloud Medical Profile' : 'Sign In to HealPulse Cloud'}
           </h2>
           <p className="text-xs text-slate-400 mt-1">
-            Access persistent AI clinical triage history, pill reminders, and medical records.
+            {user
+              ? 'Your patient profile, triage reports, pill reminders, and vitals sync automatically to Firestore.'
+              : 'Authenticate with Google to persist your medical profile, AI triage reports, pill reminders, and vitals across devices.'}
           </p>
         </div>
 
-        {/* Mode Switcher Tabs */}
-        <div className="grid grid-cols-2 p-1 bg-slate-950/80 rounded-2xl border border-slate-800 mb-6">
-          <button
-            type="button"
-            onClick={() => { setMode('login'); setError(null); }}
-            className={`py-2.5 text-xs font-bold rounded-xl transition-all ${
-              mode === 'login'
-                ? 'bg-[#0052CC] text-white shadow-md'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            onClick={() => { setMode('register'); setError(null); }}
-            className={`py-2.5 text-xs font-bold rounded-xl transition-all ${
-              mode === 'register'
-                ? 'bg-[#0052CC] text-white shadow-md'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Create Account
-          </button>
-        </div>
-
-        {/* Error Alert */}
         {error && (
-          <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-xl flex items-center gap-2 text-red-400 text-xs">
+          <div className="mb-4 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl flex items-center gap-2 text-rose-400 text-xs">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === 'register' && (
-            <>
-              <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Full Name *</label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Dr. Alex Vance"
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-[#0052CC]"
-                  />
-                </div>
-              </div>
+        {saveSuccess && (
+          <div className="mb-4 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl flex items-center gap-2 text-emerald-400 text-xs">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>Cloud medical profile saved to Firestore.</span>
+          </div>
+        )}
 
-              {/* Role Selection */}
-              <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Account Role *</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { id: 'patient', label: 'Patient' },
-                    { id: 'doctor', label: 'Doctor' },
-                    { id: 'hospital', label: 'Hospital ER' },
-                    { id: 'pharmacy', label: 'Pharmacy' }
-                  ].map((r) => (
-                    <button
-                      key={r.id}
-                      type="button"
-                      onClick={() => setRole(r.id as UserRole)}
-                      className={`p-2.5 rounded-xl text-xs font-bold border transition-all text-center ${
-                        role === r.id
-                          ? 'bg-blue-600/20 border-[#0052CC] text-[#00B8D9]'
-                          : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
-                      }`}
-                    >
-                      {r.label}
-                    </button>
-                  ))}
-                </div>
+        {user ? (
+          <form onSubmit={handleSaveProfile} className="space-y-4">
+            <div className="p-3 bg-slate-950/70 rounded-2xl border border-slate-800 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#0284C7] text-white flex items-center justify-center font-black">
+                {user.full_name.charAt(0).toUpperCase()}
               </div>
-            </>
-          )}
+              <div className="text-xs">
+                <div className="font-bold text-white flex items-center gap-1.5">
+                  {user.email}
+                  <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
+                </div>
+                <div className="text-[11px] text-slate-400 font-mono">ABHA: {user.abha_id}</div>
+              </div>
+            </div>
 
-          <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1">Email Address *</label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
+            <div>
+              <label className="block text-xs font-bold text-slate-300 mb-1">Full Name</label>
               <input
-                type="email"
+                type="text"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-[#0052CC]"
+                maxLength={100}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-[#0284C7]"
               />
             </div>
-          </div>
 
-          <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1">Password *</label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-[#0052CC]"
-              />
-            </div>
-          </div>
-
-          {mode === 'register' && role === 'patient' && (
-            <div className="p-4 bg-slate-950/60 rounded-2xl border border-slate-800/80 space-y-3">
-              <span className="text-[10px] font-extrabold text-[#00B8D9] uppercase tracking-wider block">
-                Patient Medical Profile Details
-              </span>
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-400 mb-1">Age</label>
-                  <input
-                    type="number"
-                    value={age}
-                    onChange={(e) => setAge(Number(e.target.value))}
-                    className="w-full px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-400 mb-1">Gender</label>
-                  <select
-                    value={gender}
-                    onChange={(e) => setGender(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
-                  >
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-400 mb-1">Blood Group</label>
-                  <select
-                    value={bloodGroup}
-                    onChange={(e) => setBloodGroup(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
-                  >
-                    {['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map((b) => (
-                      <option key={b} value={b}>{b}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
+            <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 mb-1">Allergies (comma separated)</label>
+                <label className="block text-[10px] font-bold text-slate-400 mb-1">Age</label>
                 <input
-                  type="text"
-                  value={allergiesInput}
-                  onChange={(e) => setAllergiesInput(e.target.value)}
-                  placeholder="e.g. Penicillin, Peanuts"
-                  className="w-full px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
+                  type="number"
+                  min={0}
+                  max={150}
+                  value={age}
+                  onChange={(e) => setAge(Number(e.target.value))}
+                  className="w-full px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
                 />
               </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-400 mb-1">Emergency Contact Name</label>
-                  <input
-                    type="text"
-                    value={emergencyName}
-                    onChange={(e) => setEmergencyName(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-400 mb-1">Emergency Phone</label>
-                  <input
-                    type="text"
-                    value={emergencyPhone}
-                    onChange={(e) => setEmergencyPhone(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
-                  />
-                </div>
+              <div>
+                <label className="block text-[10px] font-bold text-slate-400 mb-1">Gender</label>
+                <select
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                  className="w-full px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
+                >
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                  <option value="Not Specified">Not Specified</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-slate-400 mb-1">Blood Group</label>
+                <select
+                  value={bloodGroup}
+                  onChange={(e) => setBloodGroup(e.target.value)}
+                  className="w-full px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
+                >
+                  {['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map((b) => (
+                    <option key={b} value={b}>{b}</option>
+                  ))}
+                </select>
               </div>
             </div>
-          )}
 
-          <div className="pt-2">
-            <div className="relative flex items-center mb-4">
+            <div>
+              <label className="block text-[10px] font-bold text-slate-400 mb-1">Allergies (comma separated)</label>
+              <input
+                type="text"
+                value={allergiesInput}
+                onChange={(e) => setAllergiesInput(e.target.value)}
+                placeholder="e.g. Penicillin, Peanuts"
+                className="w-full px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-[10px] font-bold text-slate-400 mb-1">Emergency Contact Name</label>
+                <input
+                  type="text"
+                  maxLength={100}
+                  value={emergencyName}
+                  onChange={(e) => setEmergencyName(e.target.value)}
+                  className="w-full px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-slate-400 mb-1">Emergency Phone</label>
+                <input
+                  type="text"
+                  maxLength={30}
+                  value={emergencyPhone}
+                  onChange={(e) => setEmergencyPhone(e.target.value)}
+                  className="w-full px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 bg-[#0284C7] hover:bg-sky-600 font-extrabold text-white text-sm rounded-xl transition-all shadow-lg flex items-center justify-center gap-2"
+            >
+              <Sparkles className="w-4 h-4 text-[#0D9488]" />
+              <span>{loading ? 'Saving to Cloud...' : 'Save Cloud Medical Profile'}</span>
+            </button>
+          </form>
+        ) : (
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={simulateBiometricAndSignIn}
+              disabled={loading || isScanning || scanComplete}
+              className={`w-full py-5 font-extrabold text-sm rounded-2xl transition-all shadow-lg flex flex-col items-center justify-center gap-2 border-2 ${
+                scanComplete
+                  ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400'
+                  : isScanning
+                  ? 'bg-[#0284C7]/10 border-[#0284C7] text-[#0D9488] overflow-hidden'
+                  : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-[#0284C7] hover:text-white'
+              }`}
+            >
+              {scanComplete ? (
+                <>
+                  <CheckCircle2 className="w-10 h-10 text-emerald-400 mb-1 animate-bounce" />
+                  <span>Biometric Verified — Launching Google Sign-In...</span>
+                </>
+              ) : isScanning ? (
+                <>
+                  <div className="relative mb-1 p-2 rounded-full bg-[#0284C7]/20 border border-[#0284C7]/30">
+                    <ScanFace className="w-10 h-10 text-[#0D9488]" />
+                    <div className="absolute left-0 right-0 h-0.5 bg-[#0D9488] shadow-[0_0_10px_3px_rgba(13,148,136,0.8)] animate-scan z-10 rounded-full" />
+                  </div>
+                  <span className="animate-pulse">Scanning Biometrics...</span>
+                </>
+              ) : (
+                <>
+                  <div className="flex gap-4 mb-1">
+                    <Fingerprint className="w-8 h-8 text-slate-400" />
+                    <ScanFace className="w-8 h-8 text-slate-400" />
+                  </div>
+                  <span>Biometric Verify & Continue with Google</span>
+                </>
+              )}
+            </button>
+
+            <div className="relative flex items-center">
               <div className="flex-grow border-t border-slate-800"></div>
               <span className="flex-shrink-0 mx-4 text-slate-500 text-[10px] font-bold uppercase tracking-wider">
-                Clinical Authentication
+                Or Direct Sign-In
               </span>
               <div className="flex-grow border-t border-slate-800"></div>
             </div>
 
-            <div className="flex flex-col gap-3">
-              <button
-                type="button"
-                onClick={simulateBiometric}
-                disabled={loading || isScanning || scanComplete}
-                className={`w-full py-4 font-extrabold text-sm rounded-xl transition-all shadow-lg flex flex-col items-center justify-center gap-2 border-2 ${
-                  scanComplete
-                    ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400'
-                    : isScanning
-                    ? 'bg-[#0052CC]/10 border-[#0052CC] text-[#00B8D9] overflow-hidden'
-                    : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-[#0052CC] hover:text-white'
-                }`}
-              >
-                {scanComplete ? (
-                  <>
-                    <CheckCircle2 className="w-10 h-10 text-emerald-400 mb-1 animate-bounce" />
-                    <span>Identity Verified</span>
-                  </>
-                ) : isScanning ? (
-                  <>
-                    <div className="relative mb-1 p-2 rounded-full bg-[#0052CC]/20 border border-[#0052CC]/30">
-                      <ScanFace className="w-10 h-10 text-[#00B8D9]" />
-                      <div className="absolute left-0 right-0 h-0.5 bg-[#00B8D9] shadow-[0_0_10px_3px_rgba(0,184,217,0.8)] animate-scan z-10 rounded-full" />
-                    </div>
-                    <span className="animate-pulse">Scanning Biometrics...</span>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex gap-4 mb-1">
-                      <Fingerprint className="w-8 h-8 text-slate-400" />
-                      <ScanFace className="w-8 h-8 text-slate-400" />
-                    </div>
-                    <span>Tap to scan Fingerprint or FaceID</span>
-                  </>
-                )}
-              </button>
-              
-              <button
-                type="submit"
-                disabled={loading || isScanning}
-                className="w-full py-2 bg-transparent hover:bg-slate-800 font-bold text-slate-400 text-xs rounded-xl transition-all flex items-center justify-center gap-2"
-              >
-                {loading ? (
-                  <span>Processing fallback...</span>
-                ) : (
-                  <span>Use fallback password authentication</span>
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={loading || isScanning}
+              className="w-full py-3 bg-[#0284C7] hover:bg-sky-600 font-extrabold text-white text-sm rounded-xl transition-all shadow-lg flex items-center justify-center gap-2.5"
+            >
+              <Sparkles className="w-4 h-4 text-cyan-200" />
+              <span>{loading ? 'Connecting to Google...' : 'Continue with Google Account'}</span>
+            </button>
           </div>
-        </form>
+        )}
       </div>
     </div>
   );

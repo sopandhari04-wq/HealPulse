@@ -1,0 +1,464 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStrList(listVal, maxItems, maxItemLen) {
+      return listVal is list &&
+        listVal.size() <= maxItems &&
+        (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= maxItemLen));
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'fullName', 'role', 'age', 'gender', 'bloodGroup',
+          'phone', 'preferredLanguage', 'abhaId', 'allergies',
+          'chronicConditions', 'emergencyContactName', 'emergencyContactPhone',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'fullName', 'role', 'age', 'gender', 'bloodGroup',
+          'phone', 'preferredLanguage', 'abhaId', 'allergies',
+          'chronicConditions', 'emergencyContactName', 'emergencyContactPhone',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == request.auth.uid &&
+        isValidStr(data.email, 3, 150) &&
+        isValidStr(data.fullName, 1, 100) &&
+        data.role == 'patient' &&
+        data.age is number && data.age >= 0 && data.age <= 150 &&
+        isValidStr(data.gender, 1, 32) &&
+        isValidStr(data.bloodGroup, 1, 10) &&
+        isValidStr(data.phone, 0, 30) &&
+        isValidStr(data.preferredLanguage, 0, 40) &&
+        isValidStr(data.abhaId, 0, 40) &&
+        isValidStrList(data.allergies, 20, 80) &&
+        isValidStrList(data.chronicConditions, 20, 80) &&
+        isValidStr(data.emergencyContactName, 0, 100) &&
+        isValidStr(data.emergencyContactPhone, 0, 30) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPillReminder(data) {
+      return data.keys().hasAll([
+          'userId', 'medicine', 'dosage', 'scheduledTime', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'medicine', 'dosage', 'scheduledTime', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.userId == request.auth.uid &&
+        isValidStr(data.medicine, 1, 120) &&
+        isValidStr(data.dosage, 1, 120) &&
+        isValidStr(data.scheduledTime, 1, 30) &&
+        data.status in ['upcoming', 'pending', 'taken', 'missed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTriageReport(data) {
+      return data.keys().hasAll([
+          'userId', 'symptoms', 'severity', 'summary', 'language', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'symptoms', 'severity', 'summary', 'language', 'createdAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.userId == request.auth.uid &&
+        isValidStrList(data.symptoms, 20, 80) &&
+        data.severity in ['RED', 'YELLOW', 'GREEN'] &&
+        isValidStr(data.summary, 1, 1000) &&
+        isValidStr(data.language, 1, 40) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['userId', 'sender', 'text', 'channel', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'sender', 'text', 'channel', 'createdAt']) &&
+        isValidId(data.userId) &&
+        data.userId == request.auth.uid &&
+        data.sender in ['user', 'ai'] &&
+        isValidStr(data.text, 1, 4000) &&
+        data.channel in ['general', 'triage'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidVitalLog(data) {
+      return data.keys().hasAll([
+          'userId', 'bloodSugar', 'bloodPressure', 'recommendation', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'bloodSugar', 'bloodPressure', 'recommendation', 'createdAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.userId == request.auth.uid &&
+        isValidStr(data.bloodSugar, 0, 20) &&
+        isValidStr(data.bloodPressure, 0, 20) &&
+        isValidStr(data.recommendation, 0, 1000) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSosEvent(data) {
+      return data.keys().hasAll([
+          'userId', 'hospitalName', 'ambulanceNumber', 'status', 'etaMins', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'hospitalName', 'ambulanceNumber', 'status', 'etaMins', 'createdAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.userId == request.auth.uid &&
+        isValidStr(data.hospitalName, 1, 150) &&
+        isValidStr(data.ambulanceNumber, 1, 40) &&
+        data.status in ['dispatched', 'en_route', 'arrived', 'completed'] &&
+        data.etaMins is number && data.etaMins >= 0 && data.etaMins <= 240 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidDoctorQueueEntry(data) {
+      return data.keys().hasAll([
+          'userId', 'patientName', 'age', 'gender', 'abhaId', 'symptoms',
+          'severity', 'status', 'aiFlag', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'patientName', 'age', 'gender', 'abhaId', 'symptoms',
+          'severity', 'status', 'aiFlag', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.userId == request.auth.uid &&
+        isValidStr(data.patientName, 1, 100) &&
+        data.age is number && data.age >= 0 && data.age <= 150 &&
+        isValidStr(data.gender, 1, 32) &&
+        isValidStr(data.abhaId, 0, 40) &&
+        isValidStrList(data.symptoms, 20, 80) &&
+        data.severity in ['RED', 'YELLOW', 'GREEN'] &&
+        data.status in ['Upcoming', 'In Progress', 'Completed'] &&
+        isValidStr(data.aiFlag, 0, 300) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPrescriptionRecord(data) {
+      return data.keys().hasAll([
+          'userId', 'patientName', 'abhaId', 'doctorName', 'doctorRegNo',
+          'signatureHash', 'medicinesSummary', 'routeToPharmacy', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'patientName', 'abhaId', 'doctorName', 'doctorRegNo',
+          'signatureHash', 'medicinesSummary', 'routeToPharmacy', 'createdAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.userId == request.auth.uid &&
+        isValidStr(data.patientName, 1, 100) &&
+        isValidStr(data.abhaId, 0, 40) &&
+        isValidStr(data.doctorName, 1, 100) &&
+        isValidStr(data.doctorRegNo, 1, 40) &&
+        isValidStr(data.signatureHash, 1, 80) &&
+        isValidStrList(data.medicinesSummary, 20, 120) &&
+        data.routeToPharmacy is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidHospitalAdmission(data) {
+      return data.keys().hasAll([
+          'userId', 'bookingId', 'bedId', 'bedNumber', 'department',
+          'patientName', 'insurancePolicy', 'preAuthAmount', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'bookingId', 'bedId', 'bedNumber', 'department',
+          'patientName', 'insurancePolicy', 'preAuthAmount', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.userId == request.auth.uid &&
+        isValidStr(data.bookingId, 1, 40) &&
+        isValidStr(data.bedId, 1, 40) &&
+        isValidStr(data.bedNumber, 1, 80) &&
+        data.department in ['ICU', 'Ventilator', 'Emergency ER', 'General Ward', 'Pediatric ICU'] &&
+        isValidStr(data.patientName, 1, 120) &&
+        isValidStr(data.insurancePolicy, 1, 120) &&
+        isValidStr(data.preAuthAmount, 1, 80) &&
+        data.status in ['reserved', 'occupied', 'discharged'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPharmacyOrder(data) {
+      return data.keys().hasAll([
+          'userId', 'orderCode', 'patientName', 'deliveryAddress', 'items',
+          'status', 'etaMinutes', 'riderName', 'riderPhone',
+          'temperatureControlled', 'sourceRole', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'orderCode', 'patientName', 'deliveryAddress', 'items',
+          'status', 'etaMinutes', 'riderName', 'riderPhone',
+          'temperatureControlled', 'sourceRole', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.userId == request.auth.uid &&
+        isValidStr(data.orderCode, 1, 40) &&
+        isValidStr(data.patientName, 1, 100) &&
+        isValidStr(data.deliveryAddress, 1, 250) &&
+        isValidStrList(data.items, 20, 120) &&
+        data.status in ['Received', 'Packed', 'Out for Express Dispatch', 'Delivered'] &&
+        data.etaMinutes is number && data.etaMinutes >= 0 && data.etaMinutes <= 240 &&
+        isValidStr(data.riderName, 1, 100) &&
+        isValidStr(data.riderPhone, 1, 30) &&
+        data.temperatureControlled is bool &&
+        data.sourceRole in ['doctor', 'patient', 'pharmacy'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPartnerApplication(data) {
+      return data.keys().hasAll([
+          'userId', 'organization', 'category', 'contactPerson', 'email', 'phone', 'notes', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'organization', 'category', 'contactPerson', 'email', 'phone', 'notes', 'status', 'createdAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.userId == request.auth.uid &&
+        isValidStr(data.organization, 1, 150) &&
+        data.category in ['Hospital', 'Doctor Network', 'Pharmacy', 'Insurer / Enterprise'] &&
+        isValidStr(data.contactPerson, 1, 100) &&
+        isValidStr(data.email, 3, 150) &&
+        isValidStr(data.phone, 3, 30) &&
+        isValidStr(data.notes, 0, 1000) &&
+        data.status == 'submitted' &&
+        data.createdAt is timestamp;
+    }
+
+    // Collection: /users/{userId} (Owner-Only PII Isolation)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().role == existing().role &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'age', 'gender', 'bloodGroup', 'phone',
+          'preferredLanguage', 'abhaId', 'allergies', 'chronicConditions',
+          'emergencyContactName', 'emergencyContactPhone', 'updatedAt'
+        ]);
+
+      // Subcollection: Pill Reminders
+      match /pillReminders/{pillId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(pillId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(pillId) &&
+          isValidPillReminder(incoming()) &&
+          incoming().userId == userId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(pillId) &&
+          isValidPillReminder(incoming()) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          existing().status != 'taken' &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['medicine', 'dosage', 'scheduledTime', 'status', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(pillId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Subcollection: Triage Reports
+      match /triageReports/{reportId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(reportId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(reportId) &&
+          isValidTriageReport(incoming()) &&
+          incoming().userId == userId &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Subcollection: Chat Messages
+      match /chatMessages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(messageId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(messageId) &&
+          isValidChatMessage(incoming()) &&
+          incoming().userId == userId &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Subcollection: Vital Logs
+      match /vitalLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(logId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(logId) &&
+          isValidVitalLog(incoming()) &&
+          incoming().userId == userId &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Subcollection: SOS Events
+      match /sosEvents/{sosId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(sosId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(sosId) &&
+          isValidSosEvent(incoming()) &&
+          incoming().userId == userId &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Subcollection: Doctor Consultation Queue
+      match /doctorQueue/{queueId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(queueId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(queueId) &&
+          isValidDoctorQueueEntry(incoming()) &&
+          incoming().userId == userId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(queueId) &&
+          isValidDoctorQueueEntry(incoming()) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      }
+
+      // Subcollection: Signed E-Prescriptions
+      match /prescriptions/{rxId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(rxId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(rxId) &&
+          isValidPrescriptionRecord(incoming()) &&
+          incoming().userId == userId &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Subcollection: Hospital Bed Admissions & Reservations
+      match /hospitalAdmissions/{admissionId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(admissionId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(admissionId) &&
+          isValidHospitalAdmission(incoming()) &&
+          incoming().userId == userId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(admissionId) &&
+          isValidHospitalAdmission(incoming()) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          existing().status != 'discharged' &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      }
+
+      // Subcollection: Hyperlocal Pharmacy Dispatch Orders
+      match /pharmacyOrders/{orderId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(orderId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(orderId) &&
+          isValidPharmacyOrder(incoming()) &&
+          incoming().userId == userId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(orderId) &&
+          isValidPharmacyOrder(incoming()) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          existing().status != 'Delivered' &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      }
+    }
+
+    // Collection: /partnerApplications/{applicationId}
+    match /partnerApplications/{applicationId} {
+      allow get: if isSignedIn() && isValidId(applicationId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() &&
+        isValidId(applicationId) &&
+        isValidPartnerApplication(incoming()) &&
+        incoming().createdAt == request.time;
+    }
+  }
+}

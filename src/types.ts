@@ -10,7 +10,11 @@ export interface AuthUser {
   age?: number;
   gender?: string;
   blood_group?: string;
+  phone?: string;
+  preferred_language?: string;
+  abha_id?: string;
   allergies?: string[];
+  chronic_conditions?: string[];
   emergency_contact_name?: string;
   emergency_contact_phone?: string;
 }
